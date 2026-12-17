@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sprint Enero — Plan de Exámenes</title>
+
+  <!-- PWA & iOS / iPadOS Standalone -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sprint Enero" />
+
+  <!-- Icono SVG minimalista integrado (Gráfica/Checklist en blanco sobre negro) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230A0A0A'/%3E%3Cpath d='M120 360h272' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='144' y='256' width='48' height='76' rx='10' fill='%23FFFFFF'/%3E%3Crect x='232' y='196' width='48' height='136' rx='10' fill='%23FFFFFF'/%3E%3Crect x='320' y='136' width='48' height='196' rx='10' fill='%23FFFFFF'/%3E%3Cpath d='M144 188l32 32 56-56' fill='none' stroke='%23FFFFFF' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230A0A0A'/%3E%3Cpath d='M120 360h272' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='144' y='256' width='48' height='76' rx='10' fill='%23FFFFFF'/%3E%3Crect x='232' y='196' width='48' height='136' rx='10' fill='%23FFFFFF'/%3E%3Crect x='320' y='136' width='48' height='196' rx='10' fill='%23FFFFFF'/%3E%3Cpath d='M144 188l32 32 56-56' fill='none' stroke='%23FFFFFF' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Cabecera Fija -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <span class="brand-dot"></span>
+        <span class="brand-title">SPRINT ENERO</span>
+      </div>
+      <button type="button" id="btn-open-settings" class="icon-pill-btn" title="Ajustes y Copia de Seguridad">
+        <span>Ajustes / JSON</span>
+      </button>
+    </header>
+
+    <!-- =====================================
+         1. VISTA: DASHBOARD
+    ====================================== -->
+    <main id="view-dashboard" class="view active">
+      <section class="global-progress-card">
+        <div class="gp-header">
+          <div>
+            <span class="kicker">PROGRESO GLOBAL DEL CUATRIMESTRE</span>
+            <h1 id="global-pct-text">0%</h1>
+          </div>
+          <div class="gp-stats" id="global-stats-text">0 / 0 temas dominados</div>
+        </div>
+        <div class="progress-track lg">
+          <div id="global-progress-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </section>
+
+      <div class="section-label">CUENTA ATRÁS Y ASIGNATURAS</div>
+      <div id="subjects-grid" class="subjects-grid"></div>
+    </main>
+
+    <!-- =====================================
+         2. VISTA: HOY (PLAN DIARIO Y METAS)
+    ====================================== -->
+    <main id="view-today" class="view">
+      <div class="view-title-row">
+        <div>
+          <span class="kicker">PLAN DIARIO</span>
+          <h2>Metas de Hoy</h2>
+        </div>
+        <span class="count-pill" id="today-summary">0 / 0</span>
+      </div>
+
+      <form id="goal-form" class="inline-card-form">
+        <input type="text" id="inp-goal-text" placeholder="Ej. Hacer 20 test de EC, 2 problemas de DESO..." required />
+        <div class="form-row-split">
+          <select id="inp-goal-subject" aria-label="Asignatura"></select>
+          <select id="inp-goal-priority" aria-label="Prioridad">
+            <option value="alta">Prioridad Alta</option>
+            <option value="media" selected>Prioridad Media</option>
+            <option value="baja">Prioridad Baja</option>
+          </select>
+          <button type="submit" class="btn-primary">+ Añadir</button>
+        </div>
+      </form>
+
+      <div id="today-list" class="goals-list"></div>
+    </main>
+
+    <!-- =====================================
+         3. VISTA: SIMULACROS (REGISTRO NOTAS)
+    ====================================== -->
+    <main id="view-exams" class="view">
+      <div class="view-title-row">
+        <div>
+          <span class="kicker">EVOLUCIÓN</span>
+          <h2>Registro de Simulacros</h2>
+        </div>
+        <span class="count-pill" id="exams-summary">0 registros</span>
+      </div>
+
+      <form id="exam-form" class="inline-card-form">
+        <div class="form-row-2">
+          <select id="inp-exam-subject" required></select>
+          <select id="inp-exam-block" required>
+            <option value="Teoría (Test)">Teoría (Test)</option>
+            <option value="Problemas">Problemas</option>
+            <option value="Práctico">Examen Práctico</option>
+            <option value="Parcial / Global">Parcial / Global</option>
+          </select>
+        </div>
+        <input type="text" id="inp-exam-title" placeholder="Ej. Examen 2024, Parcial Tema 1-3..." required />
+        <div class="form-row-3">
+          <label class="mini-field">
+            <span>Nota (/10)</span>
+            <input type="number" id="inp-exam-score" step="0.05" min="0" max="10" placeholder="5.00" required />
+          </label>
+          <label class="mini-field">
+            <span>Mínimo</span>
+            <input type="number" id="inp-exam-min" step="0.05" min="0" max="10" value="4.5" required />
+          </label>
+          <label class="mini-field">
+            <span>Fecha</span>
+            <input type="date" id="inp-exam-date" required />
+          </label>
+        </div>
+        <button type="submit" class="btn-primary full">Guardar Nota</button>
+      </form>
+
+      <div id="exams-list" class="exams-list"></div>
+    </main>
+
+    <!-- =====================================
+         4. PANEL DETALLE DE ASIGNATURA
+    ====================================== -->
+    <main id="view-subject" class="view">
+      <div class="detail-header">
+        <button type="button" id="btn-back-dashboard" class="back-btn">← Dashboard</button>
+        <div class="date-edit-wrap">
+          <label for="inp-subject-date">Fecha examen:</label>
+          <input type="date" id="inp-subject-date" />
+        </div>
+      </div>
+
+      <section class="subject-hero" id="subject-hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-badges">
+              <span class="code-badge" id="detail-code">EC</span>
+              <span class="ok-badge hidden" id="detail-practicas-ok">Prácticas OK</span>
+            </div>
+            <h1 id="detail-name">Estructura de Computadores</h1>
+          </div>
+          <div class="countdown-box" id="detail-countdown">— días</div>
+        </div>
+        <div id="detail-blocks-progress" class="blocks-progress-grid"></div>
+      </section>
+
+      <div class="section-label">AÑADIR TEMA O TAREA</div>
+      <form id="topic-form" class="inline-card-form compact">
+        <div class="form-row-split">
+          <input type="text" id="inp-topic-title" placeholder="Ej. Tema 1, Relación problemas 2, Examen 2024..." required />
+          <select id="inp-topic-block"></select>
+          <button type="submit" class="btn-primary">+ Añadir</button>
+        </div>
+      </form>
+
+      <div id="detail-topics-container" class="topics-container"></div>
+    </main>
+
+    <!-- Navegación Inferior Fija -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="nav-item" data-view="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Hoy</span>
+      </button>
+      <button type="button" class="nav-item" data-view="exams">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+        <span>Simulacros</span>
+      </button>
+    </nav>
+
+    <!-- Modal de Ajustes y Backup JSON -->
+    <dialog id="settings-dialog" class="modal-dialog">
+      <div class="modal-head">
+        <h2>Ajustes y Sincronización</h2>
+        <button type="button" id="btn-close-settings" class="close-btn">✕</button>
+      </div>
+      <p class="modal-desc">
+        Todo tu progreso se guarda automáticamente en este dispositivo. Exporta una copia <strong>.json</strong> para pasar tus datos entre el portátil y el iPhone o iPad.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btn-export-json" class="btn-primary full">↓ Exportar Copia (.json)</button>
+        <label class="btn-secondary full" for="inp-import-json">
+          ↑ Importar Copia (.json)
+          <input type="file" id="inp-import-json" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" id="btn-reset-all" class="btn-danger full">Restablecer datos iniciales</button>
+      </div>
+      <p id="settings-feedback" class="feedback-text hidden"></p>
+    </dialog>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
