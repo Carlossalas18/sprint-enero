@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sprint Enero" />
 
-  <!-- Icono SVG minimalista integrado (Gráfica/Checklist en blanco sobre negro) -->
+  <!-- Icono SVG minimalista integrado -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230A0A0A'/%3E%3Cpath d='M120 360h272' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='144' y='256' width='48' height='76' rx='10' fill='%23FFFFFF'/%3E%3Crect x='232' y='196' width='48' height='136' rx='10' fill='%23FFFFFF'/%3E%3Crect x='320' y='136' width='48' height='196' rx='10' fill='%23FFFFFF'/%3E%3Cpath d='M144 188l32 32 56-56' fill='none' stroke='%23FFFFFF' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230A0A0A'/%3E%3Cpath d='M120 360h272' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='144' y='256' width='48' height='76' rx='10' fill='%23FFFFFF'/%3E%3Crect x='232' y='196' width='48' height='136' rx='10' fill='%23FFFFFF'/%3E%3Crect x='320' y='136' width='48' height='196' rx='10' fill='%23FFFFFF'/%3E%3Cpath d='M144 188l32 32 56-56' fill='none' stroke='%23FFFFFF' stroke-width='24' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
@@ -47,26 +47,51 @@
         <div class="progress-track lg">
           <div id="global-progress-bar" class="progress-fill" style="width: 0%;"></div>
         </div>
+        <div class="holiday-note">
+          Días útiles calculados descontando festivos: 24, 25 y 31 dic · 1 y 6 ene.
+        </div>
       </section>
 
-      <div class="section-label">CUENTA ATRÁS Y ASIGNATURAS</div>
+      <div class="section-label">CUENTA ATRÁS Y ASIGNATURAS (ORDEN CRONOLÓGICO)</div>
       <div id="subjects-grid" class="subjects-grid"></div>
     </main>
 
     <!-- =====================================
-         2. VISTA: HOY (PLAN DIARIO Y METAS)
+         2. VISTA: HOY (CALENDARIO INTELIGENTE)
     ====================================== -->
     <main id="view-today" class="view">
       <div class="view-title-row">
         <div>
-          <span class="kicker">PLAN DIARIO</span>
-          <h2>Metas de Hoy</h2>
+          <span class="kicker" id="today-phase-label">FASE 1 · FOCO MP Y DDSI</span>
+          <h2>Plan Diario Inteligente</h2>
         </div>
         <span class="count-pill" id="today-summary">0 / 0</span>
       </div>
 
+      <!-- Línea de tiempo hasta el 22 de enero -->
+      <div class="timeline-section">
+        <div class="timeline-header">
+          <span class="kicker">LÍNEA DE TIEMPO (HASTA EL 22 ENE)</span>
+          <span id="selected-date-badge" class="date-mini-badge">—</span>
+        </div>
+        <div id="timeline-strip" class="timeline-strip" aria-label="Calendario de estudio"></div>
+      </div>
+
+      <!-- Aviso si se selecciona un festivo -->
+      <div id="holiday-banner" class="holiday-banner hidden">
+        <strong>FESTIVO — DESCANSO</strong>
+        <span>Hoy no se acumulan tareas. Disfruta del descanso para rendir mejor mañana.</span>
+      </div>
+
+      <!-- Botón Auto-generar Plan del Día -->
+      <div class="autoplan-bar">
+        <button type="button" id="btn-auto-plan" class="btn-auto">
+          ⚡ Auto-generar Plan del Día (3 tareas)
+        </button>
+      </div>
+
       <form id="goal-form" class="inline-card-form">
-        <input type="text" id="inp-goal-text" placeholder="Ej. Hacer 20 test de EC, 2 problemas de DESO..." required />
+        <input type="text" id="inp-goal-text" placeholder="Ej. Depurar bloque código MP, avanzar práctica DDSI..." required />
         <div class="form-row-split">
           <select id="inp-goal-subject" aria-label="Asignatura"></select>
           <select id="inp-goal-priority" aria-label="Prioridad">
@@ -141,19 +166,27 @@
           <div>
             <div class="hero-badges">
               <span class="code-badge" id="detail-code">EC</span>
-              <span class="ok-badge hidden" id="detail-practicas-ok">Prácticas OK</span>
+              <span class="ok-badge hidden" id="detail-tag-badge">Etiqueta</span>
             </div>
-            <h1 id="detail-name">Estructura de Computadores</h1>
+            <h1 id="detail-name">Asignatura</h1>
+            <p class="hero-focus" id="detail-focus"></p>
           </div>
-          <div class="countdown-box" id="detail-countdown">— días</div>
+          <div class="countdown-stack">
+            <div class="countdown-box" id="detail-countdown">— días útiles</div>
+            <span class="countdown-sub" id="detail-date-human"></span>
+          </div>
         </div>
+
+        <!-- Botón interactivo exclusivo para revisión de DESO -->
+        <div id="deso-review-wrap" class="deso-review-wrap hidden"></div>
+
         <div id="detail-blocks-progress" class="blocks-progress-grid"></div>
       </section>
 
       <div class="section-label">AÑADIR TEMA O TAREA</div>
       <form id="topic-form" class="inline-card-form compact">
         <div class="form-row-split">
-          <input type="text" id="inp-topic-title" placeholder="Ej. Tema 1, Relación problemas 2, Examen 2024..." required />
+          <input type="text" id="inp-topic-title" placeholder="Ej. Examen 2026, Repaso test..." required />
           <select id="inp-topic-block"></select>
           <button type="submit" class="btn-primary">+ Añadir</button>
         </div>
@@ -193,7 +226,7 @@
           ↑ Importar Copia (.json)
           <input type="file" id="inp-import-json" accept="application/json,.json" hidden />
         </label>
-        <button type="button" id="btn-reset-all" class="btn-danger full">Restablecer datos iniciales</button>
+        <button type="button" id="btn-reset-all" class="btn-danger full">Restablecer temario y fechas</button>
       </div>
       <p id="settings-feedback" class="feedback-text hidden"></p>
     </dialog>
