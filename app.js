@@ -1,7 +1,7 @@
 (() => {
   const STORAGE_KEY = 'sprint_enero_data_v2';
 
-  // Días festivos no laborables (excluidos de días útiles y marcados como DESCANSO)
+  // Días festivos no laborables (excluidos de días útiles)
   const HOLIDAYS = new Set([
     '2026-12-24',
     '2026-12-25',
@@ -10,8 +10,57 @@
     '2027-01-06'
   ]);
 
+  // Plan de Estudio Diario en Modo Examen — Estructura de Computadores (EC)
+  const EC_EXAM_PLAN_BLOCKS = [
+    {
+      id: 'b1',
+      title: 'BLOQUE 1: Dominar los 3 Problemas Tipo (8 días)',
+      days: [
+        { date: '2026-12-27', label: 'Día 1 (Dom 27 dic)', topic: 'Problema 1.1 y 1.2 (T5)', desc: 'Leer modos de direccionamiento y formatos en T5. Hacer apartados 1.1 y 1.2 de Feb 2020 y Sept 2020 (comprobar con solución).' },
+        { date: '2026-12-28', label: 'Día 2 (Lun 28 dic)', topic: 'Problema 1.1 y 1.2 (T5)', desc: 'Hacer apartados 1.1 y 1.2 de Ene 2023 y Ene 2025. Dominar saltos $-x, ++, -- y reparto de bits.' },
+        { date: '2026-12-29', label: 'Día 3 (Mar 29 dic)', topic: 'Problema 1.3 (T2)', desc: 'Aprender el método matemático exacto de clase para IEEE 754 (logaritmo, zona normalizada/desnormalizada, resolución). Hacer 1.3 de Feb 2020, Ene 2023 y Ene 2025.' },
+        { date: '2026-12-30', label: 'Día 4 (Mié 30 dic)', topic: 'Problema 1 completo', desc: 'Repaso exprés de un P1 completo cronometrado sin mirar apuntes + repasar fallos.' },
+        { date: '2026-12-31', rest: true, label: 'Descanso (Jue 31 dic)', topic: 'Nochevieja', desc: 'Día no laborable de descanso.' },
+        { date: '2027-01-01', rest: true, label: 'Descanso (Vie 1 ene)', topic: 'Año Nuevo', desc: 'Día no laborable de descanso.' },
+        { date: '2027-01-02', label: 'Día 5 (Sáb 2 ene)', topic: 'Problema 2 (T3)', desc: 'Estudiar decodificación completa, tamaños básicos y tipos de módulos (EPROM/NOVRAM/RAM). Hacer P2 de Feb 2020 y Sept 2020.' },
+        { date: '2027-01-03', label: 'Día 6 (Dom 3 ene)', topic: 'Problema 2 (T3)', desc: 'Hacer P2 de Ene 2023 (mapa no común) y Ene 2025 (esquema completo con líneas entrada/salida y decodificadores).' },
+        { date: '2027-01-04', label: 'Día 7 (Lun 4 ene)', topic: 'Problema 3 (T6)', desc: 'Estudiar ciclo de instrucción en buses, DMA (modo continuo vs byte) e interrupción vectorizada. Hacer P3 de Ene 2023 (comparar con plantilla resuelta).' },
+        { date: '2027-01-05', rest: true, label: 'Descanso (Mar 5 ene)', topic: 'Reyes', desc: 'Día no laborable de descanso.' },
+        { date: '2027-01-06', rest: true, label: 'Descanso (Mié 6 ene)', topic: 'Reyes', desc: 'Día no laborable de descanso.' },
+        { date: '2027-01-07', label: 'Día 8 (Jue 7 ene)', topic: 'Problema 3 (T6)', desc: 'Hacer P3 de Ene 2025 (modo continuo) y Feb 2020 (modo byte). Repasar tabla de valores Inicial/Intermedio/Final.' }
+      ]
+    },
+    {
+      id: 'b2',
+      title: 'BLOQUE 2: Lectura Rápida + Tests por Temas (5 días)',
+      days: [
+        { date: '2027-01-08', label: 'Día 9 (Vie 8 ene)', topic: 'Test T1 y T2', desc: 'Lectura rápida de esquemas T1 (Von Neumann, rupturas, máquinas de 1-3 dir.) y T2 (C2, Exceso Z, Hamming/CRC, redondeo, normalización). Hacer preguntas test T1 y T2 de Ene 2023 y Ene 2025.' },
+        { date: '2027-01-09', label: 'Día 10 (Sáb 9 ene)', topic: 'Test T3', desc: 'Lectura rápida de T3 (SRAM vs DRAM, memoria virtual, caché serie/paralelo, entrelazada orden inferior). Hacer preguntas test T3 de Ene 2023 y Ene 2025.' },
+        { date: '2027-01-10', label: 'Día 11 (Dom 10 ene)', topic: 'Test T4 y T5', desc: 'Lectura rápida de T4 (extensión de signo, redondeo, coprocesadores) y T5 (interrupciones hw/sw, CALL/RET/IRET, arranque PC). Hacer preguntas test T4 y T5 de Ene 2023 y Ene 2025.' },
+        { date: '2027-01-11', label: 'Día 12 (Lun 11 ene)', topic: 'Test T6', desc: 'Lectura rápida de T6 (operaciones E/S, modos DMAC, CLI, controlador de interrupciones). Hacer preguntas test T6 de Ene 2023 y Ene 2025.' },
+        { date: '2027-01-12', label: 'Día 13 (Mar 12 ene)', topic: 'Test Global + Fallos', desc: 'Hacer los tests completos de Ene 2023 y Ene 2025 cronometrados (30 min cada uno). Anotar preguntas repetidas y trampa.' }
+      ]
+    },
+    {
+      id: 'b3',
+      title: 'BLOQUE 3: Simulacros Reales y Pulido Final (7 días)',
+      days: [
+        { date: '2027-01-13', label: 'Día 14 (Mié 13 ene)', topic: 'Simulacro 1', desc: 'Examen completo Sept 2020 (P1 + P2 + P3) sin mirar soluciones. Corregir fallos.' },
+        { date: '2027-01-14', label: 'Día 15 (Jue 14 ene)', topic: 'Repaso Fallos 1', desc: 'Repetir los ejercicios que fallaron en el Simulacro 1 + 1 extra de IEEE 754 o P2.' },
+        { date: '2027-01-15', label: 'Día 16 (Vie 15 ene)', topic: 'Simulacro 2', desc: 'Examen completo Ene 2023 (Test + P1 + P2 + P3) cronometrado. Corregir al detalle.' },
+        { date: '2027-01-16', label: 'Día 17 (Sáb 16 ene)', topic: 'Repaso Fallos 2', desc: 'Practicar únicamente cronograma P3 y formatos P1.2 (donde suele haber despistes).' },
+        { date: '2027-01-17', label: 'Día 18 (Dom 17 ene)', topic: 'Simulacro 3', desc: 'Examen completo Ene 2025 (Test + P1 + P2 + P3) cronometrado en condiciones reales.' },
+        { date: '2027-01-18', label: 'Día 19 (Lun 18 ene)', topic: 'Repaso Estratégico', desc: '1 problema de cada tipo rápido (o revisar plantillas) + leer lista de preguntas trampa del test.' },
+        { date: '2027-01-19', label: 'Día 20 (Mar 19 ene)', topic: 'Pre-examen', desc: 'Ojeo ligero a la hoja de fórmulas (IEEE 754, tamaños básicos, direccionamiento) y descanso para el día 20.' }
+      ]
+    }
+  ];
+
+  const EC_PLAN_DAYS_FLAT = EC_EXAM_PLAN_BLOCKS.flatMap((b) => b.days);
+
   const DEFAULT_DATA = {
-    desoReviewStatus: 'pending', // 'pending' | 'pass' | 'fail'
+    desoReviewStatus: 'pending',
+    ecPlanDone: {}, // { '2026-12-27': true, ... }
     subjects: [
       {
         id: 'MP',
@@ -58,7 +107,7 @@
         color: '#3B82F6',
         tagText: 'Prácticas convalidadas OK',
         tagStyle: 'ok',
-        focus: 'Test + Problemas',
+        focus: 'Test + Problemas • Plan Modo Examen 20 días',
         examDate: '2027-01-20',
         blocks: ['Teoría y Problemas', 'Exámenes de años anteriores'],
         topics: [
@@ -131,10 +180,7 @@
 
   function getTodayISO() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   function loadState() {
@@ -146,6 +192,7 @@
       }
       const parsed = JSON.parse(raw);
       if (!parsed.desoReviewStatus) parsed.desoReviewStatus = 'pending';
+      if (!parsed.ecPlanDone || typeof parsed.ecPlanDone !== 'object') parsed.ecPlanDone = {};
       return parsed;
     } catch (_) {
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -156,6 +203,13 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
+  function getEcPlanProgress() {
+    const studyDays = EC_PLAN_DAYS_FLAT.filter((d) => !d.rest);
+    const done = studyDays.filter((d) => state.ecPlanDone[d.date]).length;
+    const total = studyDays.length;
+    return { done, total, pct: Math.round((done / Math.max(1, total)) * 100) };
+  }
+
   // --- Navegación ---
   const views = {
     dashboard: document.getElementById('view-dashboard'),
@@ -163,58 +217,44 @@
     exams: document.getElementById('view-exams'),
     subject: document.getElementById('view-subject')
   };
-
   const navBtns = document.querySelectorAll('.nav-item');
 
   function switchView(name) {
     Object.values(views).forEach((v) => v.classList.remove('active'));
     views[name].classList.add('active');
-
     navBtns.forEach((b) => {
       b.classList.toggle('active', b.dataset.view === (name === 'subject' ? 'dashboard' : name));
     });
-
     if (name === 'dashboard') renderDashboard();
     if (name === 'today') renderToday();
     if (name === 'exams') renderExams();
     if (name === 'subject') renderSubjectDetail();
-
     window.scrollTo(0, 0);
   }
 
-  navBtns.forEach((btn) => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
-  });
+  navBtns.forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 
-  // --- Cálculo de días útiles descontando festivos ---
+  // --- Utilidades fechas ---
   function getWorkingDaysRemaining(targetDateStr) {
     if (!targetDateStr) return null;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const target = new Date(targetDateStr + 'T00:00:00');
-
     if (target < today) return -1;
     if (target.getTime() === today.getTime()) return 0;
 
     let count = 0;
     const cursor = new Date(today);
     cursor.setDate(cursor.getDate() + 1);
-
     while (cursor <= target) {
-      const iso = toLocalISO(cursor);
-      if (!HOLIDAYS.has(iso)) {
-        count++;
-      }
+      if (!HOLIDAYS.has(toLocalISO(cursor))) count++;
       cursor.setDate(cursor.getDate() + 1);
     }
     return count;
   }
 
   function toLocalISO(dateObj) {
-    const y = dateObj.getFullYear();
-    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const d = String(dateObj.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+    return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
   }
 
   function formatDateHuman(iso) {
@@ -237,20 +277,12 @@
     if (!topics.length) return { pct: 0, done: 0, total: 0 };
     const done = topics.filter((t) => t.status === 'dominado').length;
     const review = topics.filter((t) => t.status === 'repasando').length;
-    const pct = Math.round(((done + review * 0.5) / topics.length) * 100);
-    return { pct, done, total: topics.length };
+    return { pct: Math.round(((done + review * 0.5) / topics.length) * 100), done, total: topics.length };
   }
 
-  function getSubject(id) {
-    return state.subjects.find((s) => s.id === id);
-  }
-
+  function getSubject(id) { return state.subjects.find((s) => s.id === id); }
   function escapeHTML(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function populateSubjectSelects() {
@@ -260,7 +292,7 @@
     document.getElementById('inp-exam-subject').innerHTML = opts;
   }
 
-  // --- Estado interactivo DESO (Revisión lunes 21 dic) ---
+  // --- Estado interactivo DESO ---
   const DESO_REVIEW_CYCLE = ['pending', 'pass', 'fail'];
   const DESO_REVIEW_LABELS = {
     pending: 'Parcial 1: 4,25 (Pendiente revisión)',
@@ -273,7 +305,6 @@
     btn.type = 'button';
     btn.className = `deso-review-btn ${state.desoReviewStatus}`;
     btn.textContent = DESO_REVIEW_LABELS[state.desoReviewStatus];
-    btn.title = 'Pulsa para cambiar el resultado de la revisión';
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const idx = DESO_REVIEW_CYCLE.indexOf(state.desoReviewStatus);
@@ -284,7 +315,7 @@
     return btn;
   }
 
-  // --- 1. Render DASHBOARD (Ordenado cronológicamente) ---
+  // --- 1. Render DASHBOARD ---
   function renderDashboard() {
     const allTopics = state.subjects.flatMap((s) => s.topics);
     const global = calcTopicScore(allTopics);
@@ -301,13 +332,13 @@
     );
 
     sortedSubjects.forEach((subj) => {
-      const prog = calcTopicScore(subj.topics);
+      const prog = subj.id === 'EC' ? getEcPlanProgress() : calcTopicScore(subj.topics);
+      const progLabel = subj.id === 'EC' ? `${prog.done}/${prog.total} días Plan EC` : `${prog.done}/${prog.total} dominados`;
       const cd = formatCountdown(subj.examDate);
 
       const card = document.createElement('article');
       card.className = 'subject-card';
       card.style.setProperty('--subj-color', subj.color);
-
       const badgeClass = subj.tagStyle === 'critical' ? 'critical' : subj.tagStyle === 'warn' ? 'warn' : '';
 
       card.innerHTML = `
@@ -328,7 +359,7 @@
           <div class="progress-fill" style="width: ${prog.pct}%; background: ${subj.color};"></div>
         </div>
         <div class="sc-meta">
-          <span>${prog.done}/${prog.total} dominados</span>
+          <span>${progLabel}</span>
           <span>${prog.pct}%</span>
         </div>
       `;
@@ -345,13 +376,108 @@
     });
   }
 
+  // --- Render Plan EC — Modo Examen dentro de EC ---
+  function renderEcPlanSection() {
+    const wrap = document.getElementById('ec-plan-section');
+    const prog = getEcPlanProgress();
+    const todayISO = getTodayISO();
+
+    wrap.innerHTML = `
+      <div class="ec-summary-card">
+        <div class="ec-summary-head">
+          <div>
+            <span class="kicker">PLAN EC — MODO EXAMEN</span>
+            <h2>Estructura de Computadores · 20 días efectivos</h2>
+            <p class="ec-meta-line">
+              Fecha: <strong>20 de enero de 2027</strong> · Días efectivos: 20 días (27 dic – 19 ene) · Descansos: 31 dic, 1 ene, 5 ene, 6 ene
+            </p>
+          </div>
+          <span class="count-pill">${prog.done} / ${prog.total} días (${prog.pct}%)</span>
+        </div>
+
+        <div class="progress-track lg">
+          <div class="progress-fill" style="width: ${prog.pct}%; background: #3B82F6;"></div>
+        </div>
+
+        <div class="ec-rubric-grid">
+          <div class="ec-rubric-item">
+            <strong>P1 (3,5 pts)</strong>
+            <span>1.1 Traza ensamblador (T5) + 1.2 Formatos de instrucción (T5) + 1.3 IEEE 754 Doble Precisión (T2).</span>
+          </div>
+          <div class="ec-rubric-item">
+            <strong>P2 (3,0 pts)</strong>
+            <span>Mapa de memoria/E/S, justificación de módulos y esquema con decodificadores (T3).</span>
+          </div>
+          <div class="ec-rubric-item">
+            <strong>P3 (3,5 pts)</strong>
+            <span>Cronograma de buses con CPU + DMA + Interrupción y tabla de contenidos (T6/T5).</span>
+          </div>
+          <div class="ec-rubric-item">
+            <strong>Test (3,0 pts)</strong>
+            <span>25 preguntas (30 min).</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    EC_EXAM_PLAN_BLOCKS.forEach((blk, idx) => {
+      const studyDays = blk.days.filter((d) => !d.rest);
+      const doneInBlk = studyDays.filter((d) => state.ecPlanDone[d.date]).length;
+      const containsToday = blk.days.some((d) => d.date === todayISO);
+
+      const details = document.createElement('details');
+      details.className = 'ec-block-details';
+      if (containsToday || (idx === 0 && !EC_PLAN_DAYS_FLAT.some((d) => d.date === todayISO))) {
+        details.open = true;
+      }
+
+      details.innerHTML = `
+        <summary>
+          <span>${escapeHTML(blk.title)}</span>
+          <span class="ec-block-count">${doneInBlk}/${studyDays.length}</span>
+        </summary>
+        <div class="ec-days-list"></div>
+      `;
+
+      const listEl = details.querySelector('.ec-days-list');
+      blk.days.forEach((d) => {
+        const isToday = d.date === todayISO;
+        const isDone = Boolean(state.ecPlanDone[d.date]);
+        const row = document.createElement('div');
+        row.className = `ec-day-row ${d.rest ? 'is-rest' : ''} ${isToday ? 'is-today' : ''} ${isDone && !d.rest ? 'is-done' : ''}`;
+
+        row.innerHTML = `
+          ${d.rest
+            ? `<div class="ec-day-check" style="visibility:hidden;"></div>`
+            : `<button type="button" class="ec-day-check" aria-label="Marcar día como completado">${isDone ? '✓' : ''}</button>`
+          }
+          <div class="ec-day-body">
+            <div class="ec-day-title">
+              <span>${escapeHTML(d.label)} — ${escapeHTML(d.topic)}</span>
+              ${isToday ? '<span class="today-pill">HOY</span>' : ''}
+              ${d.rest ? '<span class="rest-pill">DESCANSO</span>' : ''}
+            </div>
+            <div class="ec-day-desc">${escapeHTML(d.desc)}</div>
+          </div>
+        `;
+
+        if (!d.rest) {
+          row.querySelector('.ec-day-check').addEventListener('click', () => {
+            state.ecPlanDone[d.date] = !state.ecPlanDone[d.date];
+            saveState();
+            renderSubjectDetail();
+          });
+        }
+        listEl.appendChild(row);
+      });
+
+      wrap.appendChild(details);
+    });
+  }
+
   // --- 2. Render DETALLE DE ASIGNATURA ---
   const STATUS_CYCLE = ['pendiente', 'repasando', 'dominado'];
-  const STATUS_LABELS = {
-    pendiente: 'Pendiente',
-    repasando: 'Repasando',
-    dominado: 'Dominado'
-  };
+  const STATUS_LABELS = { pendiente: 'Pendiente', repasando: 'Repasando', dominado: 'Dominado' };
 
   function renderSubjectDetail() {
     const subj = getSubject(activeSubjectId);
@@ -375,7 +501,6 @@
     cdEl.textContent = cd.label;
     cdEl.className = `countdown-box ${cd.urgent ? 'urgent' : ''}`;
     document.getElementById('detail-date-human').textContent = formatDateHuman(subj.examDate);
-
     document.getElementById('inp-subject-date').value = subj.examDate || '';
 
     const desoWrap = document.getElementById('deso-review-wrap');
@@ -387,6 +512,16 @@
       desoWrap.classList.add('hidden');
     }
 
+    // Sección Plan EC — Modo Examen
+    const ecPlanWrap = document.getElementById('ec-plan-section');
+    if (subj.id === 'EC') {
+      ecPlanWrap.classList.remove('hidden');
+      renderEcPlanSection();
+    } else {
+      ecPlanWrap.classList.add('hidden');
+      ecPlanWrap.innerHTML = '';
+    }
+
     const blocksWrap = document.getElementById('detail-blocks-progress');
     blocksWrap.innerHTML = '';
     subj.blocks.forEach((blk) => {
@@ -395,20 +530,14 @@
       const el = document.createElement('div');
       el.className = 'block-prog-card';
       el.innerHTML = `
-        <div class="bp-head">
-          <span>${escapeHTML(blk)}</span>
-          <span>${prog.pct}%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" style="width: ${prog.pct}%; background: ${subj.color};"></div>
-        </div>
+        <div class="bp-head"><span>${escapeHTML(blk)}</span><span>${prog.pct}%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width: ${prog.pct}%; background: ${subj.color};"></div></div>
       `;
       blocksWrap.appendChild(el);
     });
 
     document.getElementById('inp-topic-block').innerHTML = subj.blocks
-      .map((b) => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`)
-      .join('');
+      .map((b) => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`).join('');
 
     const topicsWrap = document.getElementById('detail-topics-container');
     topicsWrap.innerHTML = '';
@@ -416,7 +545,6 @@
       const grp = document.createElement('div');
       grp.className = 'block-group';
       grp.innerHTML = `<h3>${escapeHTML(blk)}</h3>`;
-
       const list = subj.topics.filter((t) => t.block === blk);
       if (!list.length) {
         grp.innerHTML += `<div class="empty-msg">Sin temas añadidos en este bloque.</div>`;
@@ -432,8 +560,7 @@
             </div>
           `;
           row.querySelector('.status-cycle-btn').addEventListener('click', () => {
-            const idx = STATUS_CYCLE.indexOf(t.status);
-            t.status = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+            t.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(t.status) + 1) % STATUS_CYCLE.length];
             saveState();
             renderSubjectDetail();
           });
@@ -450,7 +577,6 @@
   }
 
   document.getElementById('btn-back-dashboard').addEventListener('click', () => switchView('dashboard'));
-
   document.getElementById('inp-subject-date').addEventListener('change', (e) => {
     const subj = getSubject(activeSubjectId);
     if (!subj) return;
@@ -465,64 +591,104 @@
     const title = document.getElementById('inp-topic-title').value.trim();
     const block = document.getElementById('inp-topic-block').value;
     if (!subj || !title) return;
-
-    subj.topics.push({
-      id: `t-${Date.now()}`,
-      block,
-      title,
-      status: 'pendiente'
-    });
+    subj.topics.push({ id: `t-${Date.now()}`, block, title, status: 'pendiente' });
     saveState();
     e.target.reset();
     renderSubjectDetail();
   });
 
-  // --- 3. Render HOY (Calendario Inteligente + Auto-Plan) ---
+  // --- 3. Render HOY (Tarjeta destacada de EC + Calendario Inteligente) ---
+  function renderTodayEcCard() {
+    const card = document.getElementById('today-ec-card');
+    const planItem = EC_PLAN_DAYS_FLAT.find((d) => d.date === selectedDateISO);
+
+    if (!planItem) {
+      card.classList.add('hidden');
+      card.innerHTML = '';
+      return;
+    }
+
+    card.classList.remove('hidden');
+    const prog = getEcPlanProgress();
+
+    if (planItem.rest) {
+      card.className = 'today-ec-card is-rest';
+      card.innerHTML = `
+        <div class="today-ec-top">
+          <span class="kicker" style="margin:0;">PLAN EC — MODO EXAMEN (${prog.done}/${prog.total})</span>
+          <span class="rest-pill">DESCANSO</span>
+        </div>
+        <div class="today-ec-title">Hoy toca descanso en EC — ${escapeHTML(planItem.topic)}</div>
+        <div class="today-ec-desc">${escapeHTML(planItem.label)}. Recupera energía para retomar el plan.</div>
+        <div class="today-ec-actions">
+          <button type="button" class="ec-open-link" id="btn-open-ec-from-today">Ver plan completo de EC →</button>
+        </div>
+      `;
+    } else {
+      const isDone = Boolean(state.ecPlanDone[planItem.date]);
+      card.className = `today-ec-card ${isDone ? 'is-done' : ''}`;
+      card.innerHTML = `
+        <div class="today-ec-top">
+          <span class="kicker" style="margin:0;color:${isDone ? '#34D399' : '#93C5FD'};">PLAN EC — MODO EXAMEN (${prog.done}/${prog.total})</span>
+          <span class="code-badge" style="--subj-color:#3B82F6;">EC</span>
+        </div>
+        <div class="today-ec-title">${escapeHTML(planItem.label)} — ${escapeHTML(planItem.topic)}</div>
+        <div class="today-ec-desc">${escapeHTML(planItem.desc)}</div>
+        <div class="today-ec-actions">
+          <button type="button" class="ec-check-btn ${isDone ? 'done' : ''}" id="btn-toggle-ec-today">
+            ${isDone ? '✓ Completado hoy' : 'Marcar día completado'}
+          </button>
+          <button type="button" class="ec-open-link" id="btn-open-ec-from-today">Ver plan completo →</button>
+        </div>
+      `;
+      card.querySelector('#btn-toggle-ec-today').addEventListener('click', () => {
+        state.ecPlanDone[planItem.date] = !state.ecPlanDone[planItem.date];
+        saveState();
+        renderTodayEcCard();
+      });
+    }
+
+    card.querySelector('#btn-open-ec-from-today').addEventListener('click', () => {
+      activeSubjectId = 'EC';
+      switchView('subject');
+    });
+  }
+
   function renderTimeline() {
     const strip = document.getElementById('timeline-strip');
     strip.innerHTML = '';
-
     const start = new Date();
     start.setHours(0, 0, 0, 0);
     const end = new Date('2027-01-22T00:00:00');
     const dows = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-
     const examDatesMap = {};
-    state.subjects.forEach((s) => {
-      if (s.examDate) {
-        examDatesMap[s.examDate] = s.id;
-      }
-    });
+    state.subjects.forEach((s) => { if (s.examDate) examDatesMap[s.examDate] = s.id; });
 
     const cursor = new Date(start);
     while (cursor <= end) {
       const iso = toLocalISO(cursor);
       const isHoliday = HOLIDAYS.has(iso);
       const examCode = examDatesMap[iso];
-
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = `day-pill ${isHoliday ? 'holiday' : ''} ${examCode ? 'exam-day' : ''} ${iso === selectedDateISO ? 'active' : ''}`;
       pill.innerHTML = `
         <span class="dp-dow">${dows[cursor.getDay()]}</span>
         <span class="dp-num">${cursor.getDate()}</span>
-        <span class="dp-tag">${isHoliday ? 'FEST' : examCode ? examCode : ''}</span>
+        <span class="dp-tag">${isHoliday ? 'FEST' : examCode || ''}</span>
       `;
-      pill.addEventListener('click', () => {
-        selectedDateISO = iso;
-        renderToday();
-      });
+      pill.addEventListener('click', () => { selectedDateISO = iso; renderToday(); });
       strip.appendChild(pill);
       cursor.setDate(cursor.getDate() + 1);
     }
   }
 
   function renderToday() {
+    renderTodayEcCard();
     renderTimeline();
 
     const isHoliday = HOLIDAYS.has(selectedDateISO);
     const isPhaseOne = selectedDateISO <= '2027-01-13';
-
     document.getElementById('selected-date-badge').textContent = formatDateHuman(selectedDateISO);
     document.getElementById('today-phase-label').textContent = isHoliday
       ? 'FESTIVO — DESCANSO'
@@ -541,13 +707,12 @@
     if (!dayGoals.length) {
       list.innerHTML = isHoliday
         ? `<div class="empty-msg">Día marcado como FESTIVO — DESCANSO.</div>`
-        : `<div class="empty-msg">Sin metas para este día. Pulsa <strong>Auto-generar Plan del Día</strong> o añade una arriba.</div>`;
+        : `<div class="empty-msg">Sin metas extra para este día. Pulsa <strong>Auto-generar Plan del Día</strong> o añade una arriba.</div>`;
       return;
     }
 
     const prioOrder = { alta: 0, media: 1, baja: 2 };
     const sorted = [...dayGoals].sort((a, b) => Number(a.done) - Number(b.done) || prioOrder[a.priority] - prioOrder[b.priority]);
-
     list.innerHTML = '';
     sorted.forEach((g) => {
       const subj = getSubject(g.subjectId);
@@ -564,95 +729,50 @@
         </div>
         <button type="button" class="del-btn" title="Eliminar">✕</button>
       `;
-      item.querySelector('.goal-check').addEventListener('click', () => {
-        g.done = !g.done;
-        saveState();
-        renderToday();
-      });
-      item.querySelector('.del-btn').addEventListener('click', () => {
-        state.goals = state.goals.filter((x) => x.id !== g.id);
-        saveState();
-        renderToday();
-      });
+      item.querySelector('.goal-check').addEventListener('click', () => { g.done = !g.done; saveState(); renderToday(); });
+      item.querySelector('.del-btn').addEventListener('click', () => { state.goals = state.goals.filter((x) => x.id !== g.id); saveState(); renderToday(); });
       list.appendChild(item);
     });
   }
 
-  // Algoritmo Inteligente: Auto-generar 3 tareas concretas según fase
   document.getElementById('btn-auto-plan').addEventListener('click', () => {
     if (HOLIDAYS.has(selectedDateISO)) return;
-
     const isPhaseOne = selectedDateISO <= '2027-01-13';
     const primaryIds = isPhaseOne ? ['MP', 'DDSI'] : ['EC', 'FE', 'DESO'];
-
-    const existingTexts = new Set(
-      state.goals
-        .filter((g) => (g.date || getTodayISO()) === selectedDateISO)
-        .map((g) => g.text)
-    );
+    const existingTexts = new Set(state.goals.filter((g) => (g.date || getTodayISO()) === selectedDateISO).map((g) => g.text));
 
     const candidates = [];
     primaryIds.forEach((sid) => {
       const subj = getSubject(sid);
       if (!subj) return;
-      subj.topics
-        .filter((t) => t.status !== 'dominado')
-        .forEach((t) => {
-          candidates.push({
-            subjectId: sid,
-            priority: t.status === 'pendiente' ? 'alta' : 'media',
-            text: `${t.title} (${t.block})`
-          });
-        });
+      subj.topics.filter((t) => t.status !== 'dominado').forEach((t) => {
+        candidates.push({ subjectId: sid, priority: t.status === 'pendiente' ? 'alta' : 'media', text: `${t.title} (${t.block})` });
+      });
     });
 
-    // Si en Fase 1 ya no quedaran temas pendientes de MP/DDSI, rellenar con EC/FE/DESO
     if (candidates.length < 3) {
       state.subjects.forEach((subj) => {
         if (primaryIds.includes(subj.id)) return;
-        subj.topics
-          .filter((t) => t.status !== 'dominado')
-          .forEach((t) => {
-            candidates.push({
-              subjectId: subj.id,
-              priority: 'media',
-              text: `${t.title} (${t.block})`
-            });
-          });
+        subj.topics.filter((t) => t.status !== 'dominado').forEach((t) => {
+          candidates.push({ subjectId: subj.id, priority: 'media', text: `${t.title} (${t.block})` });
+        });
       });
     }
 
     const picked = [];
     const seenSubj = new Set();
-
-    // Primera pasada: intentar variedad de asignaturas prioritarias
     for (const c of candidates) {
       if (picked.length >= 3) break;
-      if (!existingTexts.has(c.text) && !seenSubj.has(c.subjectId)) {
-        picked.push(c);
-        seenSubj.add(c.subjectId);
-      }
+      if (!existingTexts.has(c.text) && !seenSubj.has(c.subjectId)) { picked.push(c); seenSubj.add(c.subjectId); }
     }
-
-    // Segunda pasada: completar hasta 3 tareas
     for (const c of candidates) {
       if (picked.length >= 3) break;
-      if (!existingTexts.has(c.text) && !picked.includes(c)) {
-        picked.push(c);
-      }
+      if (!existingTexts.has(c.text) && !picked.includes(c)) picked.push(c);
     }
 
     picked.forEach((p, idx) => {
-      state.goals.unshift({
-        id: `auto-${Date.now()}-${idx}`,
-        date: selectedDateISO,
-        text: p.text,
-        subjectId: p.subjectId,
-        priority: p.priority,
-        done: false
-      });
+      state.goals.unshift({ id: `auto-${Date.now()}-${idx}`, date: selectedDateISO, text: p.text, subjectId: p.subjectId, priority: p.priority, done: false });
     });
-
     saveState();
     renderToday();
   });
@@ -660,17 +780,11 @@
   document.getElementById('goal-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = document.getElementById('inp-goal-text').value.trim();
-    const subjectId = document.getElementById('inp-goal-subject').value;
-    const priority = document.getElementById('inp-goal-priority').value;
     if (!text) return;
-
     state.goals.unshift({
-      id: `g-${Date.now()}`,
-      date: selectedDateISO,
-      text,
-      subjectId,
-      priority,
-      done: false
+      id: `g-${Date.now()}`, date: selectedDateISO, text,
+      subjectId: document.getElementById('inp-goal-subject').value,
+      priority: document.getElementById('inp-goal-priority').value, done: false
     });
     saveState();
     document.getElementById('inp-goal-text').value = '';
@@ -681,25 +795,16 @@
   function renderExams() {
     const list = document.getElementById('exams-list');
     document.getElementById('exams-summary').textContent = `${state.exams.length} registro${state.exams.length === 1 ? '' : 's'}`;
-
-    if (!state.exams.length) {
-      list.innerHTML = `<div class="empty-msg">Aún no hay simulacros registrados.</div>`;
-      return;
-    }
-
+    if (!state.exams.length) { list.innerHTML = `<div class="empty-msg">Aún no hay simulacros registrados.</div>`; return; }
     list.innerHTML = '';
-    const sorted = [...state.exams].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    sorted.forEach((ex) => {
+    [...state.exams].sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach((ex) => {
       const subj = getSubject(ex.subjectId);
       const passed = Number(ex.score) >= Number(ex.minScore);
       const el = document.createElement('div');
       el.className = 'exam-card';
       el.innerHTML = `
         <div class="exam-info">
-          <div class="goal-tags">
-            <span class="code-badge" style="--subj-color:${subj ? subj.color : '#fff'}">${ex.subjectId}</span>
-            <span class="exam-sub">${escapeHTML(ex.block)} · ${ex.date || ''}</span>
-          </div>
+          <div class="goal-tags"><span class="code-badge" style="--subj-color:${subj ? subj.color : '#fff'}">${ex.subjectId}</span><span class="exam-sub">${escapeHTML(ex.block)} · ${ex.date || ''}</span></div>
           <span class="exam-title">${escapeHTML(ex.title)}</span>
           <span class="exam-sub">Mínimo requerido: ${Number(ex.minScore).toFixed(2)} · ${passed ? 'Llegas al mínimo' : 'Por debajo del mínimo'}</span>
         </div>
@@ -708,17 +813,12 @@
           <button type="button" class="del-btn" title="Eliminar">✕</button>
         </div>
       `;
-      el.querySelector('.del-btn').addEventListener('click', () => {
-        state.exams = state.exams.filter((x) => x.id !== ex.id);
-        saveState();
-        renderExams();
-      });
+      el.querySelector('.del-btn').addEventListener('click', () => { state.exams = state.exams.filter((x) => x.id !== ex.id); saveState(); renderExams(); });
       list.appendChild(el);
     });
   }
 
   document.getElementById('inp-exam-date').value = getTodayISO();
-
   document.getElementById('exam-form').addEventListener('submit', (e) => {
     e.preventDefault();
     state.exams.unshift({
@@ -740,11 +840,7 @@
   const settingsDialog = document.getElementById('settings-dialog');
   const feedback = document.getElementById('settings-feedback');
 
-  document.getElementById('btn-open-settings').addEventListener('click', () => {
-    feedback.classList.add('hidden');
-    settingsDialog.showModal();
-  });
-
+  document.getElementById('btn-open-settings').addEventListener('click', () => { feedback.classList.add('hidden'); settingsDialog.showModal(); });
   document.getElementById('btn-close-settings').addEventListener('click', () => settingsDialog.close());
 
   document.getElementById('btn-export-json').addEventListener('click', () => {
@@ -767,6 +863,7 @@
       try {
         const parsed = JSON.parse(reader.result);
         if (!parsed.subjects || !Array.isArray(parsed.subjects)) throw new Error();
+        if (!parsed.ecPlanDone) parsed.ecPlanDone = {};
         state = parsed;
         saveState();
         populateSubjectSelects();
@@ -792,14 +889,12 @@
     }
   });
 
-  // --- Registro Service Worker ---
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 
-  // Inicialización
   populateSubjectSelects();
   renderDashboard();
 })();
