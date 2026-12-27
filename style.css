@@ -298,6 +298,253 @@ html, body {
 .deso-review-btn.fail { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.4); }
 
 /* =========================================
+   TRACKER DDSI — Pr3_2627 ("Huelva sin Límites")
+========================================= */
+.today-ddsi-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(22, 22, 22, 0.96));
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.today-ddsi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.today-ddsi-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.today-ddsi-desc {
+  font-size: 0.82rem;
+  color: #D4D4D8;
+  line-height: 1.4;
+}
+
+.today-ddsi-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ddsi-open-link {
+  background: transparent;
+  border: none;
+  color: #34D399;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ddsi-tracker-section {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ddsi-summary-card {
+  background: var(--surface);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ddsi-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ddsi-head h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.ddsi-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.ddsi-cd-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.ddsi-cd-card strong {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.ddsi-cd-card span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.ddsi-weight-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #D4D4D8;
+  line-height: 1.45;
+}
+
+.ddsi-weight-box strong {
+  color: #FFFFFF;
+}
+
+.ddsi-disclaimer-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #FCD34D;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.ddsi-filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ddsi-filter-btn {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ddsi-filter-btn.active {
+  background: #10B981;
+  color: #0A0A0A;
+  border-color: #10B981;
+}
+
+.ddsi-group-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.ddsi-group-head {
+  padding: 12px 16px;
+  background: var(--surface-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ddsi-block-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.ddsi-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ddsi-item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ddsi-item-row.is-done {
+  opacity: 0.62;
+}
+
+.ddsi-item-row.is-done .ddsi-item-title {
+  text-decoration: line-through;
+}
+
+.ddsi-check-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid #52525B;
+  background: transparent;
+  color: #0A0A0A;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ddsi-item-row.is-done .ddsi-check-btn {
+  background: var(--st-done);
+  border-color: var(--st-done);
+}
+
+.ddsi-item-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ddsi-item-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ddsi-item-desc {
+  font-size: 0.79rem;
+  color: var(--muted);
+  line-height: 1.42;
+}
+
+/* =========================================
    PLAN EC — MODO EXAMEN (Tarjeta HOY y Vista EC)
 ========================================= */
 .today-ec-card {

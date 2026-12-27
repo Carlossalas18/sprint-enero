@@ -10,6 +10,154 @@
     '2027-01-06'
   ]);
 
+  // Tracker Interactivo de la Práctica DDSI — Pr3_2627 ("Huelva sin Límites")
+  const DDSI_DELIVERY_DATE = '2027-01-10';
+  const DDSI_EXAM_DATE = '2027-01-13';
+
+  const DDSI_MILESTONE_BLOCKS = [
+    {
+      id: 'base',
+      label: 'Bloque: Base, Login y Navegación',
+      color: '#10B981',
+      items: [
+        {
+          id: 'ddsi-m1',
+          defaultDone: true,
+          title: 'Configuración Maven, Hibernate y MariaDB',
+          desc: 'pom.xml, hibernate.cfg.xml y HibernateUtil.java con dependencias de Hibernate, Jakarta Persistence, MariaDB y JTA.'
+        },
+        {
+          id: 'ddsi-m2',
+          defaultDone: true,
+          title: 'Entidades de Modelo mapeadas',
+          desc: 'Aventura.java, Cliente.java, Guia.java, Reserva.java y Turno.java.'
+        },
+        {
+          id: 'ddsi-m3',
+          defaultDone: true,
+          title: 'Login y conexión dinámica con VPN',
+          desc: 'VistaConexion.java, VistaMensajes.java, ControladorConexion.java y Pr3_2627.java operativos.'
+        },
+        {
+          id: 'ddsi-m4',
+          defaultDone: true,
+          title: 'Ventana principal VistaPrincipal.java',
+          desc: 'Sin main(), título "Huelva sin Límites", barra de menú (Inicio, Aventuras, Clientes, Guías, Salir) con los 5 JMenuItem en public y sus actionCommand (IrInicio, IrAventuras, IrClientes, IrGuias, SalirAplicacion).'
+        },
+        {
+          id: 'ddsi-m5',
+          defaultDone: true,
+          title: '4 paneles JPanel Form',
+          desc: 'VistaInicio.java (fondo azul claro, título "Pantalla de Inicio"), VistaGestionAventuras.java, VistaGestionClientes.java y VistaGestionGuias.java.'
+        },
+        {
+          id: 'ddsi-m6',
+          defaultDone: true,
+          title: 'Navegación CardLayout en ControladorPrincipal.java',
+          desc: 'Cambio instantáneo entre las 4 pantallas, cierre limpio de Hibernate desde Salir y desde la X, probado y funcionando contra MariaDB.'
+        }
+      ]
+    },
+    {
+      id: 'dao',
+      label: 'Bloque: Capa DAO y Tablas',
+      color: '#3B82F6',
+      items: [
+        {
+          id: 'ddsi-m7',
+          defaultDone: false,
+          title: 'Paquete DAO base',
+          desc: 'Crear las clases DAO con su estructura y documentación Javadoc inicial.'
+        },
+        {
+          id: 'ddsi-m8',
+          defaultDone: false,
+          title: '3 tipos de consultas Hibernate',
+          desc: 'Implementar consulta nombrada (NamedQuery), consulta HQL y consulta SQL nativa.'
+        },
+        {
+          id: 'ddsi-m9',
+          defaultDone: false,
+          title: 'Diseño de las 3 JTable no editables',
+          desc: 'Añadir tablas en VistaGestionAventuras, VistaGestionClientes y VistaGestionGuias.'
+        },
+        {
+          id: 'ddsi-m10',
+          defaultDone: false,
+          title: 'Carga de datos reales en tablas',
+          desc: 'Conectar las 3 JTable con MariaDB a través de los DAOs.'
+        }
+      ]
+    },
+    {
+      id: 'crud',
+      label: 'Bloque: CRUD y Reglas R1–R13',
+      color: '#F59E0B',
+      items: [
+        {
+          id: 'ddsi-m11',
+          defaultDone: false,
+          title: 'Operaciones CRUD con diálogos modales',
+          desc: 'Altas, bajas y modificaciones mediante JDialog modales en las entidades.'
+        },
+        {
+          id: 'ddsi-m12',
+          defaultDone: false,
+          title: 'Gestión de transacciones',
+          desc: 'Asegurar integridad con commit y rollback ante errores de base de datos.'
+        },
+        {
+          id: 'ddsi-m13',
+          defaultDone: false,
+          title: 'Reglas de negocio R1–R13',
+          desc: 'Validaciones críticas previas a BD (R1: fecha nacimiento cliente anterior a la actual; R2: categoría según edad; R3: fecha alta guía anterior a la actual; R4–R12: gestión de reservas, estados de aventuras y consultas con parámetros; R13: generación automática de IDs incrementando el mayor valor previo manteniendo el formato).'
+        }
+      ]
+    },
+    {
+      id: 'utilidades',
+      label: 'Bloque: Parte 4 — Utilidades',
+      color: '#A855F7',
+      items: [
+        {
+          id: 'ddsi-m14',
+          defaultDone: false,
+          title: 'Gestión de Reservas',
+          desc: 'Añadir menú Utilidades → Reservas (AbrirReservas) con su vista, controlador y lógica.'
+        },
+        {
+          id: 'ddsi-m15',
+          defaultDone: false,
+          title: 'Estadísticas de Ocupación',
+          desc: 'Añadir Utilidades → Estadísticas de Ocupación (AbrirEstadisticas) con consultas parametrizadas.'
+        }
+      ]
+    },
+    {
+      id: 'entrega',
+      label: 'Bloque: Entrega y Validación',
+      color: '#EF4444',
+      items: [
+        {
+          id: 'ddsi-m16',
+          defaultDone: false,
+          title: 'Revisión final y simulacro de examen',
+          desc: 'Completar Javadoc/documentación del proyecto y practicar modificaciones rápidas típicas del examen de validación (nueva consulta HQL/SQL/nombrada, columna o filtro en JTable, validación nueva o ajuste de diálogo CRUD).'
+        }
+      ]
+    }
+  ];
+
+  const DDSI_MILESTONES_FLAT = DDSI_MILESTONE_BLOCKS.flatMap((b) => b.items);
+
+  function getDefaultDdsiMilestones() {
+    const map = {};
+    DDSI_MILESTONES_FLAT.forEach((m) => {
+      map[m.id] = Boolean(m.defaultDone);
+    });
+    return map;
+  }
+
   // Plan de Estudio Diario en Modo Examen — Estructura de Computadores (EC)
   const EC_EXAM_PLAN_BLOCKS = [
     {
@@ -60,7 +208,8 @@
 
   const DEFAULT_DATA = {
     desoReviewStatus: 'pending',
-    ecPlanDone: {}, // { '2026-12-27': true, ... }
+    ecPlanDone: {},
+    ddsiMilestones: getDefaultDdsiMilestones(),
     subjects: [
       {
         id: 'MP',
@@ -83,14 +232,12 @@
         id: 'DDSI',
         name: 'Diseño y Desarrollo de Sistemas de Información',
         color: '#10B981',
-        tagText: 'Sin empezar en el cuatri • Prioridad alta',
-        tagStyle: 'critical',
-        focus: 'Entrega práctica + modificación examen + Teoría/Diagramas',
+        tagText: 'Pr3_2627 "Huelva sin Límites" • Java/Hibernate',
+        tagStyle: 'warn',
+        focus: 'Entrega práctica (<10 ene) + Examen validación/teoría (13 ene)',
         examDate: '2027-01-13',
-        blocks: ['Práctica', 'Teoría', 'Problemas'],
+        blocks: ['Teoría', 'Problemas'],
         topics: [
-          { id: 'ddsi-p1', block: 'Práctica', title: 'Terminar práctica para entregar', status: 'pendiente' },
-          { id: 'ddsi-p2', block: 'Práctica', title: 'Preparar posibles modificaciones para examen práctico', status: 'pendiente' },
           { id: 'ddsi-t1', block: 'Teoría', title: 'Tema 1', status: 'pendiente' },
           { id: 'ddsi-t2', block: 'Teoría', title: 'Tema 2 - Bloque 1', status: 'pendiente' },
           { id: 'ddsi-t3', block: 'Teoría', title: 'Tema 2 - Bloque 2', status: 'pendiente' },
@@ -177,6 +324,7 @@
   let state = loadState();
   let activeSubjectId = null;
   let selectedDateISO = getTodayISO();
+  let ddsiFilter = 'all'; // 'all' | 'pending' | 'done'
 
   function getTodayISO() {
     const d = new Date();
@@ -193,6 +341,15 @@
       const parsed = JSON.parse(raw);
       if (!parsed.desoReviewStatus) parsed.desoReviewStatus = 'pending';
       if (!parsed.ecPlanDone || typeof parsed.ecPlanDone !== 'object') parsed.ecPlanDone = {};
+      if (!parsed.ddsiMilestones || typeof parsed.ddsiMilestones !== 'object') {
+        parsed.ddsiMilestones = getDefaultDdsiMilestones();
+      } else {
+        DDSI_MILESTONES_FLAT.forEach((m) => {
+          if (typeof parsed.ddsiMilestones[m.id] !== 'boolean') {
+            parsed.ddsiMilestones[m.id] = Boolean(m.defaultDone);
+          }
+        });
+      }
       return parsed;
     } catch (_) {
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -203,11 +360,29 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
+  function getDdsiProgress() {
+    const total = DDSI_MILESTONES_FLAT.length;
+    const done = DDSI_MILESTONES_FLAT.filter((m) => state.ddsiMilestones[m.id]).length;
+    const pending = total - done;
+    const pct = Number(((done / Math.max(1, total)) * 100).toFixed(1));
+    const pctText = pct.toLocaleString('es-ES', { minimumFractionDigits: pct % 1 === 0 ? 0 : 1, maximumFractionDigits: 1 });
+    const nextPending = DDSI_MILESTONES_FLAT.find((m) => !state.ddsiMilestones[m.id]) || null;
+    return { done, pending, total, pct, pctText, nextPending };
+  }
+
   function getEcPlanProgress() {
     const studyDays = EC_PLAN_DAYS_FLAT.filter((d) => !d.rest);
     const done = studyDays.filter((d) => state.ecPlanDone[d.date]).length;
     const total = studyDays.length;
     return { done, total, pct: Math.round((done / Math.max(1, total)) * 100) };
+  }
+
+  function getCalendarDaysRemaining(targetDateStr) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(targetDateStr + 'T00:00:00');
+    const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
+    return diff;
   }
 
   // --- Navegación ---
@@ -332,8 +507,22 @@
     );
 
     sortedSubjects.forEach((subj) => {
-      const prog = subj.id === 'EC' ? getEcPlanProgress() : calcTopicScore(subj.topics);
-      const progLabel = subj.id === 'EC' ? `${prog.done}/${prog.total} días Plan EC` : `${prog.done}/${prog.total} dominados`;
+      let prog;
+      let progLabel;
+      let progText;
+      if (subj.id === 'EC') {
+        prog = getEcPlanProgress();
+        progLabel = `${prog.done}/${prog.total} días Plan EC`;
+        progText = `${prog.pct}%`;
+      } else if (subj.id === 'DDSI') {
+        prog = getDdsiProgress();
+        progLabel = `${prog.done}/${prog.total} hitos Pr3_2627`;
+        progText = `${prog.pctText}%`;
+      } else {
+        prog = calcTopicScore(subj.topics);
+        progLabel = `${prog.done}/${prog.total} dominados`;
+        progText = `${prog.pct}%`;
+      }
       const cd = formatCountdown(subj.examDate);
 
       const card = document.createElement('article');
@@ -360,7 +549,7 @@
         </div>
         <div class="sc-meta">
           <span>${progLabel}</span>
-          <span>${prog.pct}%</span>
+          <span>${progText}</span>
         </div>
       `;
 
@@ -373,6 +562,148 @@
         switchView('subject');
       });
       grid.appendChild(card);
+    });
+  }
+
+  // --- Render Tracker Pr3_2627 DDSI ("Huelva sin Límites") ---
+  function renderDdsiTrackerSection() {
+    const wrap = document.getElementById('ddsi-tracker-section');
+    const prog = getDdsiProgress();
+    const deliveryDays = getCalendarDaysRemaining(DDSI_DELIVERY_DATE);
+    const examDays = getCalendarDaysRemaining(DDSI_EXAM_DATE);
+
+    const deliveryLabel = deliveryDays < 0 ? 'Finalizado' : deliveryDays === 0 ? '¡HOY!' : `${deliveryDays} días`;
+    const examLabel = examDays < 0 ? 'Finalizado' : examDays === 0 ? '¡HOY!' : `${examDays} días`;
+
+    wrap.innerHTML = `
+      <div class="ddsi-summary-card">
+        <div class="ddsi-head">
+          <div>
+            <span class="kicker">TRACKER INTERACTIVO · PR3_2627 ("HUELVA SIN LÍMITES")</span>
+            <h2>Java + Swing + Hibernate + MariaDB (MVC en NetBeans)</h2>
+          </div>
+          <span class="count-pill">${prog.done}/${prog.total} completados · ${prog.pending} pendientes (${prog.pctText}%)</span>
+        </div>
+
+        <div class="ddsi-countdown-grid">
+          <div class="ddsi-cd-card">
+            <div>
+              <strong>Entrega final del proyecto</strong>
+              <span>Antes del 10 de enero de 2027</span>
+            </div>
+            <span class="countdown-box ${deliveryDays <= 7 ? 'urgent' : ''}">${deliveryLabel}</span>
+          </div>
+          <div class="ddsi-cd-card">
+            <div>
+              <strong>Examen DDSI (Validación + Teoría)</strong>
+              <span>13 de enero de 2027</span>
+            </div>
+            <span class="countdown-box ${examDays <= 7 ? 'urgent' : ''}">${examLabel}</span>
+          </div>
+        </div>
+
+        <div class="progress-track lg">
+          <div class="progress-fill" style="width: ${prog.pct}%; background: #10B981;"></div>
+        </div>
+
+        <div class="ddsi-weight-box">
+          <span class="ddsi-disclaimer-tag">Progreso sobre hitos técnicos (no puntos oficiales)</span>
+          <p><strong>Evaluación Continua (50% de la nota final):</strong> 20% documentación y funcionalidad del proyecto entregado + 30% examen de validación del proyecto (mínimo requerido: <strong>3,5 / 10</strong> en este examen para aprobar en continua).</p>
+          <p><strong>Evaluación Única Final (referencia):</strong> el examen de validación pondera el 40% (mínimo 5 en cada elemento evaluable).</p>
+        </div>
+
+        <div class="ddsi-filter-row" role="tablist" aria-label="Filtrar hitos">
+          <button type="button" class="ddsi-filter-btn ${ddsiFilter === 'all' ? 'active' : ''}" data-filter="all">Todos (${prog.total})</button>
+          <button type="button" class="ddsi-filter-btn ${ddsiFilter === 'pending' ? 'active' : ''}" data-filter="pending">Pendientes (${prog.pending})</button>
+          <button type="button" class="ddsi-filter-btn ${ddsiFilter === 'done' ? 'active' : ''}" data-filter="done">Completados (${prog.done})</button>
+        </div>
+      </div>
+    `;
+
+    wrap.querySelectorAll('.ddsi-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ddsiFilter = btn.dataset.filter;
+        renderDdsiTrackerSection();
+      });
+    });
+
+    DDSI_MILESTONE_BLOCKS.forEach((blk) => {
+      const filteredItems = blk.items.filter((item) => {
+        const done = Boolean(state.ddsiMilestones[item.id]);
+        if (ddsiFilter === 'pending') return !done;
+        if (ddsiFilter === 'done') return done;
+        return true;
+      });
+
+      if (!filteredItems.length) return;
+
+      const blkDone = blk.items.filter((i) => state.ddsiMilestones[i.id]).length;
+      const group = document.createElement('div');
+      group.className = 'ddsi-group-card';
+      group.innerHTML = `
+        <div class="ddsi-group-head">
+          <span class="ddsi-block-tag" style="background:${blk.color}22;color:${blk.color};border:1px solid ${blk.color}55;">
+            ${escapeHTML(blk.label)}
+          </span>
+          <span class="ec-block-count">${blkDone}/${blk.items.length}</span>
+        </div>
+        <div class="ddsi-list"></div>
+      `;
+
+      const listEl = group.querySelector('.ddsi-list');
+      filteredItems.forEach((item) => {
+        const isDone = Boolean(state.ddsiMilestones[item.id]);
+        const row = document.createElement('div');
+        row.className = `ddsi-item-row ${isDone ? 'is-done' : ''}`;
+        row.innerHTML = `
+          <button type="button" class="ddsi-check-btn" aria-label="Marcar hito">${isDone ? '✓' : ''}</button>
+          <div class="ddsi-item-body">
+            <span class="ddsi-item-title">${escapeHTML(item.title)}</span>
+            <span class="ddsi-item-desc">${escapeHTML(item.desc)}</span>
+          </div>
+        `;
+        row.querySelector('.ddsi-check-btn').addEventListener('click', () => {
+          state.ddsiMilestones[item.id] = !state.ddsiMilestones[item.id];
+          saveState();
+          renderDdsiTrackerSection();
+        });
+        listEl.appendChild(row);
+      });
+
+      wrap.appendChild(group);
+    });
+  }
+
+  // --- Widget resumen DDSI en HOY ---
+  function renderTodayDdsiCard() {
+    const card = document.getElementById('today-ddsi-card');
+    const prog = getDdsiProgress();
+    const deliveryDays = getCalendarDaysRemaining(DDSI_DELIVERY_DATE);
+    const daysText = deliveryDays < 0 ? 'Entrega pasada' : deliveryDays === 0 ? '¡Entrega hoy!' : `Faltan ${deliveryDays} días para el 10 ene`;
+
+    card.classList.remove('hidden');
+    card.innerHTML = `
+      <div class="today-ddsi-top">
+        <span class="kicker" style="margin:0;color:#34D399;">PR3_2627 DDSI · "HUELVA SIN LÍMITES"</span>
+        <span class="code-badge" style="--subj-color:#10B981;">${prog.pctText}%</span>
+      </div>
+      <div class="today-ddsi-title">${daysText} · ${prog.done}/${prog.total} hitos completados</div>
+      <div class="today-ddsi-desc">
+        ${prog.nextPending
+          ? `Siguiente pendiente: <strong>${escapeHTML(prog.nextPending.title)}</strong>`
+          : '¡Todos los hitos técnicos completados! Listo para entrega y validación.'}
+      </div>
+      <div class="today-ddsi-meta">
+        <div class="progress-track" style="flex:1;min-width:120px;">
+          <div class="progress-fill" style="width:${prog.pct}%;background:#10B981;"></div>
+        </div>
+        <button type="button" class="ddsi-open-link" id="btn-open-ddsi-from-today">Abrir tracker →</button>
+      </div>
+    `;
+
+    card.querySelector('#btn-open-ddsi-from-today').addEventListener('click', () => {
+      activeSubjectId = 'DDSI';
+      switchView('subject');
     });
   }
 
@@ -512,6 +843,16 @@
       desoWrap.classList.add('hidden');
     }
 
+    // Tracker Pr3_2627 DDSI
+    const ddsiWrap = document.getElementById('ddsi-tracker-section');
+    if (subj.id === 'DDSI') {
+      ddsiWrap.classList.remove('hidden');
+      renderDdsiTrackerSection();
+    } else {
+      ddsiWrap.classList.add('hidden');
+      ddsiWrap.innerHTML = '';
+    }
+
     // Sección Plan EC — Modo Examen
     const ecPlanWrap = document.getElementById('ec-plan-section');
     if (subj.id === 'EC') {
@@ -597,7 +938,7 @@
     renderSubjectDetail();
   });
 
-  // --- 3. Render HOY (Tarjeta destacada de EC + Calendario Inteligente) ---
+  // --- 3. Render HOY (Widgets DDSI y EC + Calendario Inteligente) ---
   function renderTodayEcCard() {
     const card = document.getElementById('today-ec-card');
     const planItem = EC_PLAN_DAYS_FLAT.find((d) => d.date === selectedDateISO);
@@ -684,6 +1025,7 @@
   }
 
   function renderToday() {
+    renderTodayDdsiCard();
     renderTodayEcCard();
     renderTimeline();
 
@@ -864,6 +1206,7 @@
         const parsed = JSON.parse(reader.result);
         if (!parsed.subjects || !Array.isArray(parsed.subjects)) throw new Error();
         if (!parsed.ecPlanDone) parsed.ecPlanDone = {};
+        if (!parsed.ddsiMilestones) parsed.ddsiMilestones = getDefaultDdsiMilestones();
         state = parsed;
         saveState();
         populateSubjectSelects();
