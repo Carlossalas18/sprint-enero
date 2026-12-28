@@ -1,1036 +1,919 @@
 (() => {
-  const STORAGE_KEY = 'sprint_enero_data_v2';
-  const DATA_VERSION = 'ddsi_v2';
+  const STORAGE_KEY = 'sprint_enero_master_data';
+  const DATA_VERSION = 'sprint_master_v3';
 
-  const HOLIDAYS = new Set([
-    '2026-12-24',
-    '2026-12-25',
-    '2026-12-31',
-    '2027-01-01',
-    '2027-01-06'
-  ]);
+  const SUBJECT_COLORS = {
+    MP: '#A855F7',
+    DDSI: '#10B981',
+    EC: '#3B82F6',
+    FE: '#F59E0B',
+    DESO: '#EF4444',
+    GENERAL: '#71717A'
+  };
 
-  const DDSI_DELIVERY_DATE = '2027-01-10';
-  const DDSI_EXAM_DATE = '2027-01-13';
-
-  // 16 hitos de DDSI Pr3_2627 (6 hechos por defecto, 10 pendientes)
-  const DDSI_MILESTONES = [
-    {
-      id: 'ddsi-m1',
-      defaultDone: true,
-      title: 'Configuración Maven, Hibernate y MariaDB (pom.xml, hibernate.cfg.xml, HibernateUtil.java)'
-    },
-    {
-      id: 'ddsi-m2',
-      defaultDone: true,
-      title: 'Entidades de Modelo mapeadas (Aventura, Cliente, Guia, Reserva, Turno)'
-    },
-    {
-      id: 'ddsi-m3',
-      defaultDone: true,
-      title: 'Login y conexión dinámica con VPN (VistaConexion, ControladorConexion, Pr3_2627)'
-    },
-    {
-      id: 'ddsi-m4',
-      defaultDone: true,
-      title: 'Ventana principal VistaPrincipal.java (menú + 5 JMenuItem en public)'
-    },
-    {
-      id: 'ddsi-m5',
-      defaultDone: true,
-      title: '4 paneles JPanel Form (VistaInicio, Aventuras, Clientes, Guias)'
-    },
-    {
-      id: 'ddsi-m6',
-      defaultDone: true,
-      title: 'Navegación CardLayout en ControladorPrincipal.java probada contra MariaDB'
-    },
-    {
-      id: 'ddsi-m7',
-      defaultDone: false,
-      title: 'Paquete DAO base y Javadoc inicial'
-    },
-    {
-      id: 'ddsi-m8',
-      defaultDone: false,
-      title: '3 tipos de consultas Hibernate (NamedQuery, HQL y SQL nativa)'
-    },
-    {
-      id: 'ddsi-m9',
-      defaultDone: false,
-      title: 'Diseño de las 3 JTable no editables'
-    },
-    {
-      id: 'ddsi-m10',
-      defaultDone: false,
-      title: 'Carga de datos reales en tablas desde MariaDB'
-    },
-    {
-      id: 'ddsi-m11',
-      defaultDone: false,
-      title: 'Operaciones CRUD con JDialog modales'
-    },
-    {
-      id: 'ddsi-m12',
-      defaultDone: false,
-      title: 'Gestión de transacciones (commit / rollback)'
-    },
-    {
-      id: 'ddsi-m13',
-      defaultDone: false,
-      title: 'Reglas de negocio R1–R13'
-    },
-    {
-      id: 'ddsi-m14',
-      defaultDone: false,
-      title: 'Utilidades → Gestión de Reservas (AbrirReservas)'
-    },
-    {
-      id: 'ddsi-m15',
-      defaultDone: false,
-      title: 'Utilidades → Estadísticas de Ocupación (AbrirEstadisticas)'
-    },
-    {
-      id: 'ddsi-m16',
-      defaultDone: false,
-      title: 'Revisión final Javadoc + simulacro de modificaciones de examen'
-    }
-  ];
-
-  function getDefaultDdsiMilestones() {
-    const map = {};
-    DDSI_MILESTONES.forEach((m) => {
-      map[m.id] = Boolean(m.defaultDone);
-    });
-    return map;
-  }
-
-  // Plan de Estudio Diario en Modo Examen — EC
-  const EC_EXAM_PLAN_BLOCKS = [
-    {
-      id: 'b1',
-      title: 'BLOQUE 1: Dominar los 3 Problemas Tipo (8 días)',
-      days: [
-        { date: '2026-12-27', label: 'Día 1 (Dom 27 dic)', topic: 'Problema 1.1 y 1.2 (T5)', desc: 'Leer modos de direccionamiento y formatos en T5. Hacer apartados 1.1 y 1.2 de Feb 2020 y Sept 2020 (comprobar con solución).' },
-        { date: '2026-12-28', label: 'Día 2 (Lun 28 dic)', topic: 'Problema 1.1 y 1.2 (T5)', desc: 'Hacer apartados 1.1 y 1.2 de Ene 2023 y Ene 2025. Dominar saltos $-x, ++, -- y reparto de bits.' },
-        { date: '2026-12-29', label: 'Día 3 (Mar 29 dic)', topic: 'Problema 1.3 (T2)', desc: 'Aprender el método matemático exacto de clase para IEEE 754 (logaritmo, zona normalizada/desnormalizada, resolución). Hacer 1.3 de Feb 2020, Ene 2023 y Ene 2025.' },
-        { date: '2026-12-30', label: 'Día 4 (Mié 30 dic)', topic: 'Problema 1 completo', desc: 'Repaso exprés de un P1 completo cronometrado sin mirar apuntes + repasar fallos.' },
-        { date: '2026-12-31', rest: true, label: 'Descanso (Jue 31 dic)', topic: 'Nochevieja', desc: 'Día no laborable de descanso.' },
-        { date: '2027-01-01', rest: true, label: 'Descanso (Vie 1 ene)', topic: 'Año Nuevo', desc: 'Día no laborable de descanso.' },
-        { date: '2027-01-02', label: 'Día 5 (Sáb 2 ene)', topic: 'Problema 2 (T3)', desc: 'Estudiar decodificación completa, tamaños básicos y tipos de módulos (EPROM/NOVRAM/RAM). Hacer P2 de Feb 2020 y Sept 2020.' },
-        { date: '2027-01-03', label: 'Día 6 (Dom 3 ene)', topic: 'Problema 2 (T3)', desc: 'Hacer P2 de Ene 2023 (mapa no común) y Ene 2025 (esquema completo con líneas entrada/salida y decodificadores).' },
-        { date: '2027-01-04', label: 'Día 7 (Lun 4 ene)', topic: 'Problema 3 (T6)', desc: 'Estudiar ciclo de instrucción en buses, DMA (modo continuo vs byte) e interrupción vectorizada. Hacer P3 de Ene 2023 (comparar con plantilla resuelta).' },
-        { date: '2027-01-05', rest: true, label: 'Descanso (Mar 5 ene)', topic: 'Reyes', desc: 'Día no laborable de descanso.' },
-        { date: '2027-01-06', rest: true, label: 'Descanso (Mié 6 ene)', topic: 'Reyes', desc: 'Día no laborable de descanso.' },
-        { date: '2027-01-07', label: 'Día 8 (Jue 7 ene)', topic: 'Problema 3 (T6)', desc: 'Hacer P3 de Ene 2025 (modo continuo) y Feb 2020 (modo byte). Repasar tabla de valores Inicial/Intermedio/Final.' }
-      ]
-    },
-    {
-      id: 'b2',
-      title: 'BLOQUE 2: Lectura Rápida + Tests por Temas (5 días)',
-      days: [
-        { date: '2027-01-08', label: 'Día 9 (Vie 8 ene)', topic: 'Test T1 y T2', desc: 'Lectura rápida de esquemas T1 (Von Neumann, rupturas, máquinas de 1-3 dir.) y T2 (C2, Exceso Z, Hamming/CRC, redondeo, normalización). Hacer preguntas test T1 y T2 de Ene 2023 y Ene 2025.' },
-        { date: '2027-01-09', label: 'Día 10 (Sáb 9 ene)', topic: 'Test T3', desc: 'Lectura rápida de T3 (SRAM vs DRAM, memoria virtual, caché serie/paralelo, entrelazada orden inferior). Hacer preguntas test T3 de Ene 2023 y Ene 2025.' },
-        { date: '2027-01-10', label: 'Día 11 (Dom 10 ene)', topic: 'Test T4 y T5', desc: 'Lectura rápida de T4 (extensión de signo, redondeo, coprocesadores) y T5 (interrupciones hw/sw, CALL/RET/IRET, arranque PC). Hacer preguntas test T4 y T5 de Ene 2023 y Ene 2025.' },
-        { date: '2027-01-11', label: 'Día 12 (Lun 11 ene)', topic: 'Test T6', desc: 'Lectura rápida de T6 (operaciones E/S, modos DMAC, CLI, controlador de interrupciones). Hacer preguntas test T6 de Ene 2023 y Ene 2025.' },
-        { date: '2027-01-12', label: 'Día 13 (Mar 12 ene)', topic: 'Test Global + Fallos', desc: 'Hacer los tests completos de Ene 2023 y Ene 2025 cronometrados (30 min cada uno). Anotar preguntas repetidas y trampa.' }
-      ]
-    },
-    {
-      id: 'b3',
-      title: 'BLOQUE 3: Simulacros Reales y Pulido Final (7 días)',
-      days: [
-        { date: '2027-01-13', label: 'Día 14 (Mié 13 ene)', topic: 'Simulacro 1', desc: 'Examen completo Sept 2020 (P1 + P2 + P3) sin mirar soluciones. Corregir fallos.' },
-        { date: '2027-01-14', label: 'Día 15 (Jue 14 ene)', topic: 'Repaso Fallos 1', desc: 'Repetir los ejercicios que fallaron en el Simulacro 1 + 1 extra de IEEE 754 o P2.' },
-        { date: '2027-01-15', label: 'Día 16 (Vie 15 ene)', topic: 'Simulacro 2', desc: 'Examen completo Ene 2023 (Test + P1 + P2 + P3) cronometrado. Corregir al detalle.' },
-        { date: '2027-01-16', label: 'Día 17 (Sáb 16 ene)', topic: 'Repaso Fallos 2', desc: 'Practicar únicamente cronograma P3 y formatos P1.2 (donde suele haber despistes).' },
-        { date: '2027-01-17', label: 'Día 18 (Dom 17 ene)', topic: 'Simulacro 3', desc: 'Examen completo Ene 2025 (Test + P1 + P2 + P3) cronometrado en condiciones reales.' },
-        { date: '2027-01-18', label: 'Día 19 (Lun 18 ene)', topic: 'Repaso Estratégico', desc: '1 problema de cada tipo rápido (o revisar plantillas) + leer lista de preguntas trampa del test.' },
-        { date: '2027-01-19', label: 'Día 20 (Mar 19 ene)', topic: 'Pre-examen', desc: 'Ojeo ligero a la hoja de fórmulas (IEEE 754, tamaños básicos, direccionamiento) y descanso para el día 20.' }
-      ]
-    }
-  ];
-
-  const EC_PLAN_DAYS_FLAT = EC_EXAM_PLAN_BLOCKS.flatMap((b) => b.days);
-
-  const DEFAULT_DATA = {
-    dataVersion: DATA_VERSION,
-    desoReviewStatus: 'pending',
-    ecPlanDone: {},
-    ddsiMilestones: getDefaultDdsiMilestones(),
-    subjects: [
-      {
-        id: 'MP',
-        name: 'Metodología de la Programación',
-        color: '#A855F7',
-        tagText: 'Práctica en junio • Solo Teoría ahora',
-        tagStyle: 'critical',
-        focus: 'Detectar errores en bloques de código y justificar por qué',
-        examDate: '2027-01-12',
-        blocks: ['Supervivencia de Examen'],
-        topics: [
-          { id: 'mp-1', block: 'Supervivencia de Examen', title: 'Fundamentos y sintaxis clave', status: 'pendiente' },
-          { id: 'mp-2', block: 'Supervivencia de Examen', title: 'Errores típicos de punteros/memoria', status: 'pendiente' },
-          { id: 'mp-3', block: 'Supervivencia de Examen', title: 'Errores de compilación vs ejecución', status: 'pendiente' },
-          { id: 'mp-4', block: 'Supervivencia de Examen', title: 'Depuración de bloques de código de examen (1 al 5)', status: 'pendiente' },
-          { id: 'mp-5', block: 'Supervivencia de Examen', title: 'Repaso rápido de teoría tipo test', status: 'pendiente' }
-        ]
-      },
-      {
-        id: 'DDSI',
-        name: 'Diseño y Desarrollo de Sistemas de Información',
-        color: '#10B981',
-        tagText: 'Pr3_2627 "Huelva sin Límites" • Java/Hibernate',
-        tagStyle: 'warn',
-        focus: 'Entrega práctica (<10 ene) + Examen validación/teoría (13 ene)',
-        examDate: '2027-01-13',
-        blocks: ['Teoría', 'Problemas'],
-        topics: [
-          { id: 'ddsi-t1', block: 'Teoría', title: 'Tema 1', status: 'pendiente' },
-          { id: 'ddsi-t2', block: 'Teoría', title: 'Tema 2 - Bloque 1', status: 'pendiente' },
-          { id: 'ddsi-t3', block: 'Teoría', title: 'Tema 2 - Bloque 2', status: 'pendiente' },
-          { id: 'ddsi-t4', block: 'Teoría', title: 'Tema 2 - Bloque 3', status: 'pendiente' },
-          { id: 'ddsi-t5', block: 'Teoría', title: 'Tema 2 - Bloque 4', status: 'pendiente' },
-          { id: 'ddsi-t6', block: 'Teoría', title: 'Tema 2 - Bloque 5', status: 'pendiente' },
-          { id: 'ddsi-t7', block: 'Teoría', title: 'Tema 3', status: 'pendiente' },
-          { id: 'ddsi-pr1', block: 'Problemas', title: 'Problemas y ejercicios de diagramas', status: 'pendiente' }
-        ]
-      },
-      {
-        id: 'EC',
-        name: 'Estructura de Computadores',
-        color: '#3B82F6',
-        tagText: 'Prácticas convalidadas OK',
-        tagStyle: 'ok',
-        focus: 'Test + Problemas • Plan Modo Examen 20 días',
-        examDate: '2027-01-20',
-        blocks: ['Teoría y Problemas', 'Exámenes de años anteriores'],
-        topics: [
-          { id: 'ec-1', block: 'Teoría y Problemas', title: 'Tema 1: Introducción a la arquitectura Von Neumann', status: 'pendiente' },
-          { id: 'ec-2', block: 'Teoría y Problemas', title: 'Tema 2: Representación de la información', status: 'pendiente' },
-          { id: 'ec-3', block: 'Teoría y Problemas', title: 'Tema 3: Almacenamiento de la información', status: 'pendiente' },
-          { id: 'ec-4', block: 'Teoría y Problemas', title: 'Tema 4: Operaciones con los datos', status: 'pendiente' },
-          { id: 'ec-5', block: 'Teoría y Problemas', title: 'Tema 5: Control en el sistema computador', status: 'pendiente' },
-          { id: 'ec-6', block: 'Teoría y Problemas', title: 'Tema 6: Comunicación con el exterior', status: 'pendiente' },
-          { id: 'ec-ex1', block: 'Exámenes de años anteriores', title: 'Exámenes de años anteriores', status: 'pendiente' }
-        ]
-      },
-      {
-        id: 'FE',
-        name: 'Fundamentos de Electrónica',
-        color: '#F59E0B',
-        tagText: 'Prácticas convalidadas OK',
-        tagStyle: 'ok',
-        focus: 'Test + Problemas desde exámenes anteriores de Moodle',
-        examDate: '2027-01-21',
-        blocks: ['Temario', 'Exámenes de años anteriores (Moodle)'],
-        topics: [
-          { id: 'fe-1', block: 'Temario', title: 'Tema 1: Teoría básica de circuitos y sistemas de instrumentación', status: 'pendiente' },
-          { id: 'fe-2', block: 'Temario', title: 'Tema 2: Diodos', status: 'pendiente' },
-          { id: 'fe-3', block: 'Temario', title: 'Tema 3: Transistores y familias lógicas', status: 'pendiente' },
-          { id: 'fe-4', block: 'Temario', title: 'Tema 4: Amplificadores operacionales', status: 'pendiente' },
-          { id: 'fe-ex1', block: 'Exámenes de años anteriores (Moodle)', title: 'Examen 2023', status: 'pendiente' },
-          { id: 'fe-ex2', block: 'Exámenes de años anteriores (Moodle)', title: 'Examen 2024', status: 'pendiente' },
-          { id: 'fe-ex3', block: 'Exámenes de años anteriores (Moodle)', title: 'Examen 2025', status: 'pendiente' },
-          { id: 'fe-ex4', block: 'Exámenes de años anteriores (Moodle)', title: 'Simulacro final', status: 'pendiente' }
-        ]
-      },
-      {
-        id: 'DESO',
-        name: 'Diseño y Estructura de Sistemas Operativos',
-        color: '#EF4444',
-        tagText: 'Segundo parcial',
-        tagStyle: 'warn',
-        focus: 'Test de todos los temas + Problemas T4 y T5',
-        examDate: '2027-01-22',
-        blocks: ['Teoría (Tipo Test con Gemini)', 'Problemas'],
-        topics: [
-          { id: 'deso-t1', block: 'Teoría (Tipo Test con Gemini)', title: 'T1', status: 'pendiente' },
-          { id: 'deso-t2', block: 'Teoría (Tipo Test con Gemini)', title: 'T2', status: 'pendiente' },
-          { id: 'deso-t3', block: 'Teoría (Tipo Test con Gemini)', title: 'T3', status: 'pendiente' },
-          { id: 'deso-t4', block: 'Teoría (Tipo Test con Gemini)', title: 'T4', status: 'pendiente' },
-          { id: 'deso-t5', block: 'Teoría (Tipo Test con Gemini)', title: 'T5', status: 'pendiente' },
-          { id: 'deso-p1', block: 'Problemas', title: 'Problema Entrada/Salida (Tema 4)', status: 'pendiente' },
-          { id: 'deso-p2', block: 'Problemas', title: 'Problema Sistema de Ficheros (Tema 5)', status: 'pendiente' }
-        ]
-      }
+  const INITIAL_DATA = {
+    examenes: [
+      { asignatura: 'MP', fecha: '2027-01-12', nota: 'Examen teoría/código' },
+      { asignatura: 'DDSI', fecha: '2027-01-13', nota: 'Entrega práctica antes del 10 ene / Validación + Teoría' },
+      { asignatura: 'EC', fecha: '2027-01-20', nota: 'Test + Problemas' },
+      { asignatura: 'FE', fecha: '2027-01-21', nota: 'Test + Problemas' },
+      { asignatura: 'DESO', fecha: '2027-01-22', nota: '2º Parcial: Test + Problemas T4 y T5' }
     ],
-    goals: [],
-    exams: [
+    planDiario: [
       {
-        id: 'ex-deso-1',
-        subjectId: 'DESO',
-        block: 'Parcial / Global',
-        title: 'Parcial 1 DESO (Pendiente revisión lunes 21 dic)',
-        score: 4.25,
-        minScore: 4.5,
-        date: '2026-12-10'
+        fecha: '2026-12-29',
+        diaTexto: 'Mar 29 Dic',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Tema 1',
+          descripcion: 'C++: const, punteros, sobrecarga, operadores',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'Práctica DDSI — Bloque 3 (~1h)',
+          descripcion: 'Paquete DAO, 3 consultas Hibernate (NamedQuery, HQL, SQL nativa) y las 3 JTable conectadas con VPN.',
+          completado: false
+        }
+      },
+      {
+        fecha: '2026-12-30',
+        diaTexto: 'Mié 30 Dic',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'DDSI',
+          titulo: 'Práctica DDSI — Bloque 4 (Parte A)',
+          descripcion: 'Diálogos modales (JDialog) CRUD + gestión de transacciones (commit/rollback) y primeras reglas (R1–R3, R13).',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'Práctica DDSI — Bloque 4 (Parte B)',
+          descripcion: 'Reglas de negocio R4–R12 (reservas, estados, consultas parametrizadas) y pruebas. (Si no cierras todo hoy, pasa lo restante al día 2).',
+          completado: false
+        }
+      },
+      { fecha: '2026-12-31', diaTexto: 'Jue 31 Dic', fase: 'Fase 1', esLibre: true, manana: null, tarde: null },
+      { fecha: '2027-01-01', diaTexto: 'Vie 1 Ene', fase: 'Fase 1', esLibre: true, manana: null, tarde: null },
+      {
+        fecha: '2027-01-02',
+        diaTexto: 'Sáb 2 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Tema 2',
+          descripcion: 'Herencia, polimorfismo, memoria dinámica, plantillas',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'Práctica DDSI — Parte 4',
+          descripcion: 'Reincorporar menú Utilidades → Reservas (AbrirReservas) y Estadísticas de Ocupación (AbrirEstadisticas). (Cerrar lo que quedara del Bloque 4).',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-03',
+        diaTexto: 'Dom 3 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Tema 3',
+          descripcion: 'Excepciones con set_terminate y ficheros binarios',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'Práctica DDSI — Cierre (Meta máxima)',
+          descripcion: 'Javadoc/documentación final y pruebas integrales con VPN. ¡Práctica lista para entregar!',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-04',
+        diaTexto: 'Lun 4 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Tema 4',
+          descripcion: 'STL: contenedores, iteradores y algoritmos',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'DDSI Teoría — Tema 1 y Tema 2 (Inicio)',
+          descripcion: 'Tema 1 (rápido, 1/5) + Tema 2 (Bloques D1–D57: E-R)',
+          completado: false
+        }
+      },
+      { fecha: '2027-01-05', diaTexto: 'Mar 5 Ene', fase: 'Fase 1', esLibre: true, manana: null, tarde: null },
+      { fecha: '2027-01-06', diaTexto: 'Mié 6 Ene', fase: 'Fase 1', esLibre: true, manana: null, tarde: null },
+      {
+        fecha: '2027-01-07',
+        diaTexto: 'Jue 7 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Tema 5',
+          descripcion: 'Java: clone(), equals(), mutabilidad, excepciones',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'DDSI Teoría — Tema 2 (Final)',
+          descripcion: 'Tema 2 (Bloques D58–D165: paso a relacional y disparadores)',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-08',
+        diaTexto: 'Vie 8 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Práctica pura — Exámenes',
+          descripcion: 'Escribir a mano ExamenFeb21 + ExamenEne24',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'Tema 3 + Simulacro cambios rápidos',
+          descripcion: 'Tema 3 (MongoDB: CRUD y operadores) + Simulacro cambios rápidos práctica (añadir consulta HQL/SQL o columna JTable).',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-09',
+        diaTexto: 'Sáb 9 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Simulacro final (ExamenEne26)',
+          descripcion: 'Simulacro final (ExamenEne26) en papel sin mirar soluciones',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'Entrega final + Test y E-R',
+          descripcion: 'Entrega final del proyecto (antes del 10) + test y ejercicios largos de E-R → Relacional.',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-10',
+        diaTexto: 'Dom 10 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Repaso final de fallos + Test',
+          descripcion: 'Repaso final de fallos de los 5 exámenes + test (ExamenFeb21_MPtest)',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'Simulacro de validación práctica',
+          descripcion: 'Simulacro de validación práctica (modificación rápida en NetBeans) + dudas de teoría.',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-11',
+        diaTexto: 'Lun 11 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: {
+          asignatura: 'MP',
+          titulo: 'Repaso ligero',
+          descripcion: 'Repaso ligero de plantillas, const, clone() y trazas de excepciones',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'MP',
+          titulo: 'Descanso activo',
+          descripcion: 'Descanso activo / Preparar material para mañana',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-12',
+        diaTexto: 'Mar 12 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: { asignatura: 'MP', titulo: 'EXAMEN MP', descripcion: 'EXAMEN MP', completado: false },
+        tarde: {
+          asignatura: 'DDSI',
+          titulo: 'Repaso final',
+          descripcion: 'Repaso final (esquema E-R/relacional, MongoDB y repaso de tus clases DAO/Controlador para la validación)',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-13',
+        diaTexto: 'Mié 13 Ene',
+        fase: 'Fase 1',
+        esLibre: false,
+        manana: { asignatura: 'DDSI', titulo: 'EXAMEN DDSI', descripcion: 'EXAMEN DDSI (Teoría + Validación práctica)', completado: false },
+        tarde: null
+      },
+      {
+        fecha: '2027-01-14',
+        diaTexto: 'Jue 14 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: {
+          asignatura: 'EC',
+          titulo: 'Temas 1, 2 y 3',
+          descripcion: 'Tema 1 (test) + Tema 2 (IEEE P754) + Tema 3 (Mapa de memoria)',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'FE',
+          titulo: 'FE/TC — Tema 1',
+          descripcion: 'Tema 1 (Thévenin/Norton, max potencia) + 1 ejercicio de examen',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-15',
+        diaTexto: 'Vie 15 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: {
+          asignatura: 'EC',
+          titulo: 'Temas 4 y 5',
+          descripcion: 'Tema 4 (Aritmética/ZOC) + Tema 5 (Ensamblador e interrupciones)',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DESO',
+          titulo: 'Temas 1 y 2',
+          descripcion: 'Tema 1 (rápido) + Tema 2 (Planificación y cambios de contexto)',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-16',
+        diaTexto: 'Sáb 16 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: {
+          asignatura: 'EC',
+          titulo: 'Tema 6',
+          descripcion: 'Cronogramas de buses con DMA e interrupciones',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'FE',
+          titulo: 'FE/TC — Temas 2 y 3',
+          descripcion: 'Tema 2 (Diodos/Zener) + Tema 3 (BJT y puertas DTL/TTL)',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-17',
+        diaTexto: 'Dom 17 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: {
+          asignatura: 'DESO',
+          titulo: 'Tema 3',
+          descripcion: 'Memoria, paginación y segmentación paginada',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'FE',
+          titulo: 'FE/TC — Tema 4 + Examen',
+          descripcion: 'Tema 4 (OPAMP: sumador + comparadores) + Examen TC I 2025',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-18',
+        diaTexto: 'Lun 18 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: {
+          asignatura: 'DESO',
+          titulo: 'Tema 4 — Boletín T4',
+          descripcion: 'Geometría y planificación de disco — Boletín T4',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'EC',
+          titulo: 'Simulacro EC',
+          descripcion: 'Simulacro (EC-EXConv I 2024-25 Resuelto + 2 exámenes 2019–2023)',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-19',
+        diaTexto: 'Mar 19 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: {
+          asignatura: 'EC',
+          titulo: 'Repaso final EC',
+          descripcion: 'Test de 30 preguntas + cronogramas DMA + mapas',
+          completado: false
+        },
+        tarde: {
+          asignatura: 'DESO',
+          titulo: 'Tema 5 — Boletín T5',
+          descripcion: 'Boletín T5: FAT16/32, i-nodos UNIX, NTFS',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-20',
+        diaTexto: 'Mié 20 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: { asignatura: 'EC', titulo: 'EXAMEN EC', descripcion: 'EXAMEN EC', completado: false },
+        tarde: {
+          asignatura: 'FE',
+          titulo: 'Simulacro final FE/TC',
+          descripcion: 'Simulacro final (TC I 2026, TC II 2026 o TC_2026_III)',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-21',
+        diaTexto: 'Jue 21 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: { asignatura: 'FE', titulo: 'EXAMEN FE / TC', descripcion: 'EXAMEN FE / TC', completado: false },
+        tarde: {
+          asignatura: 'DESO',
+          titulo: 'Repaso final Boletín T4 y T5',
+          descripcion: 'Repaso final Boletín T4 y T5 (accesos a disco, i-nodos, enlaces)',
+          completado: false
+        }
+      },
+      {
+        fecha: '2027-01-22',
+        diaTexto: 'Vie 22 Ene',
+        fase: 'Fase 2',
+        esLibre: false,
+        manana: { asignatura: 'DESO', titulo: 'EXAMEN DESO', descripcion: 'EXAMEN DESO', completado: false },
+        tarde: null
       }
     ]
   };
 
+  function buildFreshState() {
+    const cloned = JSON.parse(JSON.stringify(INITIAL_DATA));
+    return {
+      dataVersion: DATA_VERSION,
+      examenes: cloned.examenes,
+      planDiario: cloned.planDiario.map((d) => ({ ...d, extras: [] })),
+      pendientes: []
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const fresh = buildFreshState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed.dataVersion !== DATA_VERSION || !Array.isArray(parsed.planDiario) || !Array.isArray(parsed.examenes)) {
+        const fresh = buildFreshState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
+      parsed.planDiario.forEach((d) => {
+        if (!Array.isArray(d.extras)) d.extras = [];
+      });
+      if (!Array.isArray(parsed.pendientes)) parsed.pendientes = [];
+      return parsed;
+    } catch (_) {
+      return buildFreshState();
+    }
+  }
+
   let state = loadState();
-  let activeSubjectId = null;
-  let selectedDateISO = getTodayISO();
+  let selectedDateISO = getInitialSelectedDate();
+  let reschedulePendId = null;
+  let toastTimer = null;
 
   function getTodayISO() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  // Migración forzada de localStorage conservando el progreso de las demás asignaturas
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-        return fresh;
-      }
-
-      const parsed = JSON.parse(raw);
-      let migrated = false;
-
-      if (!parsed.desoReviewStatus) {
-        parsed.desoReviewStatus = 'pending';
-        migrated = true;
-      }
-      if (!parsed.ecPlanDone || typeof parsed.ecPlanDone !== 'object') {
-        parsed.ecPlanDone = {};
-        migrated = true;
-      }
-
-      // Si no existe la versión ddsi_v2, inyecta los 16 hitos de DDSI y limpia la etiqueta vieja
-      if (parsed.dataVersion !== DATA_VERSION || !parsed.ddsiMilestones) {
-        parsed.ddsiMilestones = getDefaultDdsiMilestones();
-        parsed.dataVersion = DATA_VERSION;
-
-        const ddsiSubj = (parsed.subjects || []).find((s) => s.id === 'DDSI');
-        if (ddsiSubj) {
-          ddsiSubj.tagText = 'Pr3_2627 "Huelva sin Límites" • Java/Hibernate';
-          ddsiSubj.tagStyle = 'warn';
-          ddsiSubj.focus = 'Entrega práctica (<10 ene) + Examen validación/teoría (13 ene)';
-          // Eliminar bloque genérico viejo "Práctica" si existía en datos antiguos
-          ddsiSubj.blocks = (ddsiSubj.blocks || []).filter((b) => b !== 'Práctica');
-          ddsiSubj.topics = (ddsiSubj.topics || []).filter((t) => t.block !== 'Práctica');
-        }
-        migrated = true;
-      }
-
-      if (migrated) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-      }
-      return parsed;
-    } catch (_) {
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
-    }
+  function getInitialSelectedDate() {
+    const today = getTodayISO();
+    const exists = state.planDiario.some((d) => d.fecha === today);
+    if (exists) return today;
+    return state.planDiario[0].fecha;
   }
 
   function saveState() {
     state.dataVersion = DATA_VERSION;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updatePendingBadge();
   }
 
-  function getDdsiProgress() {
-    const total = DDSI_MILESTONES.length;
-    const done = DDSI_MILESTONES.filter((m) => state.ddsiMilestones[m.id]).length;
-    const pending = total - done;
-    const pct = Number(((done / Math.max(1, total)) * 100).toFixed(1));
-    const pctText = pct.toLocaleString('es-ES', {
-      minimumFractionDigits: pct % 1 === 0 ? 0 : 1,
-      maximumFractionDigits: 1
-    });
-    const nextPending = DDSI_MILESTONES.find((m) => !state.ddsiMilestones[m.id]) || null;
-    return { done, pending, total, pct, pctText, nextPending };
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  function getEcPlanProgress() {
-    const studyDays = EC_PLAN_DAYS_FLAT.filter((d) => !d.rest);
-    const done = studyDays.filter((d) => state.ecPlanDone[d.date]).length;
-    const total = studyDays.length;
-    return { done, total, pct: Math.round((done / Math.max(1, total)) * 100) };
-  }
-
-  function getCalendarDaysRemaining(targetDateStr) {
+  function daysUntil(dateStr) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const target = new Date(targetDateStr + 'T00:00:00');
+    const target = new Date(dateStr + 'T00:00:00');
     return Math.round((target - today) / (1000 * 60 * 60 * 24));
+  }
+
+  function formatDaysLabel(diff) {
+    if (diff < 0) return 'Realizado';
+    if (diff === 0) return '¡HOY!';
+    if (diff === 1) return 'Falta 1 día';
+    return `Faltan ${diff} días`;
+  }
+
+  function formatShortDate(iso) {
+    const [, m, d] = iso.split('-');
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    return `${Number(d)} ${months[Number(m) - 1]}`;
+  }
+
+  function escapeHTML(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function isExamBlock(block) {
+    return block && /EXAMEN/i.test(block.titulo || '');
+  }
+
+  function getGlobalStats() {
+    let total = 0;
+    let done = 0;
+    state.planDiario.forEach((d) => {
+      if (d.manana) { total++; if (d.manana.completado) done++; }
+      if (d.tarde) { total++; if (d.tarde.completado) done++; }
+    });
+    return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+  }
+
+  function updatePendingBadge() {
+    const activePend = state.pendientes.filter((p) => !p.completado).length;
+    const badge = document.getElementById('nav-pend-badge');
+    badge.textContent = String(activePend);
+    badge.classList.toggle('hidden', activePend === 0);
   }
 
   // --- Navegación ---
   const views = {
-    dashboard: document.getElementById('view-dashboard'),
-    today: document.getElementById('view-today'),
-    exams: document.getElementById('view-exams'),
-    subject: document.getElementById('view-subject')
+    hoy: document.getElementById('view-hoy'),
+    calendario: document.getElementById('view-calendario'),
+    asignaturas: document.getElementById('view-asignaturas'),
+    pendientes: document.getElementById('view-pendientes')
   };
   const navBtns = document.querySelectorAll('.nav-item');
 
   function switchView(name) {
     Object.values(views).forEach((v) => v.classList.remove('active'));
     views[name].classList.add('active');
-    navBtns.forEach((b) => {
-      b.classList.toggle('active', b.dataset.view === (name === 'subject' ? 'dashboard' : name));
-    });
-    if (name === 'dashboard') renderDashboard();
-    if (name === 'today') renderToday();
-    if (name === 'exams') renderExams();
-    if (name === 'subject') renderSubjectDetail();
+    navBtns.forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+    if (name === 'hoy') renderHoy();
+    if (name === 'calendario') renderCalendario();
+    if (name === 'asignaturas') renderAsignaturas();
+    if (name === 'pendientes') renderPendientes();
     window.scrollTo(0, 0);
   }
 
   navBtns.forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
 
-  // --- Utilidades fechas ---
-  function getWorkingDaysRemaining(targetDateStr) {
-    if (!targetDateStr) return null;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const target = new Date(targetDateStr + 'T00:00:00');
-    if (target < today) return -1;
-    if (target.getTime() === today.getTime()) return 0;
-
-    let count = 0;
-    const cursor = new Date(today);
-    cursor.setDate(cursor.getDate() + 1);
-    while (cursor <= target) {
-      if (!HOLIDAYS.has(toLocalISO(cursor))) count++;
-      cursor.setDate(cursor.getDate() + 1);
-    }
-    return count;
-  }
-
-  function toLocalISO(dateObj) {
-    return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-  }
-
-  function formatDateHuman(iso) {
-    if (!iso) return '';
-    const [y, m, d] = iso.split('-');
-    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-    return `${Number(d)} ${months[Number(m) - 1]} ${y}`;
-  }
-
-  function formatCountdown(dateStr) {
-    const days = getWorkingDaysRemaining(dateStr);
-    if (days === null) return { label: 'Sin fecha', urgent: false };
-    if (days < 0) return { label: 'Finalizado', urgent: false };
-    if (days === 0) return { label: '¡HOY!', urgent: true };
-    if (days === 1) return { label: '1 día útil', urgent: true };
-    return { label: `${days} días útiles`, urgent: days <= 7 };
-  }
-
-  function calcTopicScore(topics) {
-    if (!topics.length) return { pct: 0, done: 0, total: 0 };
-    const done = topics.filter((t) => t.status === 'dominado').length;
-    const review = topics.filter((t) => t.status === 'repasando').length;
-    return { pct: Math.round(((done + review * 0.5) / topics.length) * 100), done, total: topics.length };
-  }
-
-  function getSubject(id) { return state.subjects.find((s) => s.id === id); }
-  function escapeHTML(str) {
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  function populateSubjectSelects() {
-    const sorted = [...state.subjects].sort((a, b) => (a.examDate || '9999').localeCompare(b.examDate || '9999'));
-    const opts = sorted.map((s) => `<option value="${s.id}">${s.id} — ${s.name}</option>`).join('');
-    document.getElementById('inp-goal-subject').innerHTML = opts;
-    document.getElementById('inp-exam-subject').innerHTML = opts;
-  }
-
-  // --- Estado interactivo DESO ---
-  const DESO_REVIEW_CYCLE = ['pending', 'pass', 'fail'];
-  const DESO_REVIEW_LABELS = {
-    pending: 'Parcial 1: 4,25 (Pendiente revisión)',
-    pass: 'Parcial 1: 4,25 → Hace media ✓',
-    fail: 'Parcial 1: 4,25 → No hace media (Todo en enero)'
-  };
-
-  function createDesoReviewButton(onChangeCallback) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `deso-review-btn ${state.desoReviewStatus}`;
-    btn.textContent = DESO_REVIEW_LABELS[state.desoReviewStatus];
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const idx = DESO_REVIEW_CYCLE.indexOf(state.desoReviewStatus);
-      state.desoReviewStatus = DESO_REVIEW_CYCLE[(idx + 1) % DESO_REVIEW_CYCLE.length];
-      saveState();
-      onChangeCallback();
-    });
-    return btn;
-  }
-
-  // --- 1. Render DASHBOARD ---
-  function renderDashboard() {
-    const allTopics = state.subjects.flatMap((s) => s.topics);
-    const global = calcTopicScore(allTopics);
-
-    document.getElementById('global-pct-text').textContent = `${global.pct}%`;
-    document.getElementById('global-stats-text').textContent = `${global.done} / ${global.total} temas dominados`;
-    document.getElementById('global-progress-bar').style.width = `${global.pct}%`;
-
-    const grid = document.getElementById('subjects-grid');
-    grid.innerHTML = '';
-
-    const sortedSubjects = [...state.subjects].sort((a, b) =>
-      (a.examDate || '9999-99-99').localeCompare(b.examDate || '9999-99-99')
-    );
-
-    sortedSubjects.forEach((subj) => {
-      let prog, progLabel, progText;
-      if (subj.id === 'EC') {
-        prog = getEcPlanProgress();
-        progLabel = `${prog.done}/${prog.total} días Plan EC`;
-        progText = `${prog.pct}%`;
-      } else if (subj.id === 'DDSI') {
-        prog = getDdsiProgress();
-        progLabel = `${prog.done}/${prog.total} hitos Pr3_2627`;
-        progText = `${prog.pctText}%`;
-      } else {
-        prog = calcTopicScore(subj.topics);
-        progLabel = `${prog.done}/${prog.total} dominados`;
-        progText = `${prog.pct}%`;
-      }
-      const cd = formatCountdown(subj.examDate);
-
-      const card = document.createElement('article');
-      card.className = 'subject-card';
-      card.style.setProperty('--subj-color', subj.color);
-      const badgeClass = subj.tagStyle === 'critical' ? 'critical' : subj.tagStyle === 'warn' ? 'warn' : '';
-
-      card.innerHTML = `
-        <div class="sc-top">
-          <div class="sc-badges">
-            <span class="code-badge">${subj.id}</span>
-            ${subj.tagText ? `<span class="ok-badge ${badgeClass}">${escapeHTML(subj.tagText)}</span>` : ''}
-          </div>
-          <div class="countdown-stack">
-            <span class="countdown-box ${cd.urgent ? 'urgent' : ''}">${cd.label}</span>
-            <span class="countdown-sub">${formatDateHuman(subj.examDate)}</span>
-          </div>
-        </div>
-        <h3 class="sc-name">${escapeHTML(subj.name)}</h3>
-        <p class="sc-focus">${escapeHTML(subj.focus || '')}</p>
-        <div class="deso-slot"></div>
-        <div class="progress-track">
-          <div class="progress-fill" style="width: ${prog.pct}%; background: ${subj.color};"></div>
-        </div>
-        <div class="sc-meta">
-          <span>${progLabel}</span>
-          <span>${progText}</span>
-        </div>
-      `;
-
-      if (subj.id === 'DESO') {
-        card.querySelector('.deso-slot').appendChild(createDesoReviewButton(renderDashboard));
-      }
-
-      card.addEventListener('click', () => {
-        activeSubjectId = subj.id;
-        switchView('subject');
-      });
-      grid.appendChild(card);
-    });
-  }
-
-  // --- Render Tracker Pr3_2627 DDSI (2 columnas siempre visibles: HECHO vs TE QUEDA) ---
-  function renderDdsiTrackerSection() {
-    const wrap = document.getElementById('ddsi-tracker-section');
-    const prog = getDdsiProgress();
-    const deliveryDays = getCalendarDaysRemaining(DDSI_DELIVERY_DATE);
-    const examDays = getCalendarDaysRemaining(DDSI_EXAM_DATE);
-
-    const deliveryLabel = deliveryDays < 0 ? 'Finalizado' : deliveryDays === 0 ? '¡HOY!' : `${deliveryDays} días`;
-    const examLabel = examDays < 0 ? 'Finalizado' : examDays === 0 ? '¡HOY!' : `${examDays} días`;
-
-    const doneItems = DDSI_MILESTONES.filter((m) => state.ddsiMilestones[m.id]);
-    const pendingItems = DDSI_MILESTONES.filter((m) => !state.ddsiMilestones[m.id]);
-
-    wrap.innerHTML = `
-      <div class="ddsi-summary-card">
-        <div class="ddsi-head">
-          <div>
-            <span class="kicker">TRACKER INTERACTIVO · PR3_2627 ("HUELVA SIN LÍMITES")</span>
-            <h2>Java + Swing + Hibernate + MariaDB (MVC en NetBeans)</h2>
-          </div>
-          <span class="count-pill">${prog.done}/${prog.total} — ${prog.pctText}%</span>
-        </div>
-
-        <div class="ddsi-countdown-grid">
-          <div class="ddsi-cd-card">
-            <div>
-              <strong>Entrega final del proyecto</strong>
-              <span>Antes del 10 de enero de 2027</span>
-            </div>
-            <span class="countdown-box ${deliveryDays <= 7 ? 'urgent' : ''}">${deliveryLabel}</span>
-          </div>
-          <div class="ddsi-cd-card">
-            <div>
-              <strong>Examen DDSI (Validación + Teoría)</strong>
-              <span>13 de enero de 2027</span>
-            </div>
-            <span class="countdown-box ${examDays <= 7 ? 'urgent' : ''}">${examLabel}</span>
-          </div>
-        </div>
-
-        <div class="progress-track lg">
-          <div class="progress-fill" style="width: ${prog.pct}%; background: #10B981;"></div>
-        </div>
-
-        <div class="ddsi-weight-box">
-          <span class="ddsi-disclaimer-tag">Progreso sobre hitos técnicos (no puntos oficiales)</span>
-          <p><strong>Evaluación Continua (50% de la nota final):</strong> 20% documentación y funcionalidad del proyecto entregado + 30% examen de validación del proyecto (mínimo requerido: <strong>3,5 / 10</strong> en este examen para aprobar en continua).</p>
-          <p><strong>Evaluación Única Final (referencia):</strong> el examen de validación pondera el 40% (mínimo 5 en cada elemento evaluable).</p>
-        </div>
-      </div>
-
-      <div class="ddsi-split-grid">
-        <div class="ddsi-col-card done-col">
-          <div class="ddsi-col-head">
-            <span class="ddsi-col-title">HECHO (${doneItems.length})</span>
-            <span class="ddsi-col-badge">✓ Completado</span>
-          </div>
-          <div class="ddsi-list" id="ddsi-done-list"></div>
-        </div>
-
-        <div class="ddsi-col-card pending-col">
-          <div class="ddsi-col-head">
-            <span class="ddsi-col-title">TE QUEDA (${pendingItems.length})</span>
-            <span class="ddsi-col-badge">Pendiente</span>
-          </div>
-          <div class="ddsi-list" id="ddsi-pending-list"></div>
-        </div>
-      </div>
-    `;
-
-    const doneListEl = wrap.querySelector('#ddsi-done-list');
-    const pendingListEl = wrap.querySelector('#ddsi-pending-list');
-
-    if (!doneItems.length) {
-      doneListEl.innerHTML = `<div class="ddsi-col-empty">Ningún hito marcado aún.</div>`;
-    } else {
-      doneItems.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'ddsi-item-row is-done';
-        row.innerHTML = `
-          <button type="button" class="ddsi-check-btn" aria-label="Desmarcar hito">✓</button>
-          <div class="ddsi-item-body">
-            <span class="ddsi-item-title"><span class="ddsi-item-num">${idx + 1}.</span>${escapeHTML(item.title)}</span>
-          </div>
-        `;
-        row.querySelector('.ddsi-check-btn').addEventListener('click', () => {
-          state.ddsiMilestones[item.id] = false;
-          saveState();
-          renderDdsiTrackerSection();
-        });
-        doneListEl.appendChild(row);
+  // --- Acciones sobre bloques ---
+  function sendBlockToPendientes(dayObj, slotKey) {
+    const blk = dayObj[slotKey];
+    if (!blk) return;
+    blk.pospuesta = true;
+    const exists = state.pendientes.some((p) => p.originDate === dayObj.fecha && p.originSlot === slotKey && !p.completado);
+    if (!exists) {
+      state.pendientes.unshift({
+        id: `p-${Date.now()}`,
+        asignatura: blk.asignatura,
+        titulo: blk.titulo,
+        descripcion: blk.descripcion,
+        completado: false,
+        originDate: dayObj.fecha,
+        originSlot: slotKey
       });
     }
-
-    if (!pendingItems.length) {
-      pendingListEl.innerHTML = `<div class="ddsi-col-empty">¡Todo completado! Listo para entregar y validar.</div>`;
-    } else {
-      pendingItems.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'ddsi-item-row';
-        row.innerHTML = `
-          <button type="button" class="ddsi-check-btn" aria-label="Marcar como hecho"></button>
-          <div class="ddsi-item-body">
-            <span class="ddsi-item-title"><span class="ddsi-item-num">${idx + 1}.</span>${escapeHTML(item.title)}</span>
-          </div>
-        `;
-        row.querySelector('.ddsi-check-btn').addEventListener('click', () => {
-          state.ddsiMilestones[item.id] = true;
-          saveState();
-          renderDdsiTrackerSection();
-        });
-        pendingListEl.appendChild(row);
-      });
-    }
-  }
-
-  // --- Widget resumen DDSI en HOY ---
-  function renderTodayDdsiCard() {
-    const card = document.getElementById('today-ddsi-card');
-    const prog = getDdsiProgress();
-    const deliveryDays = getCalendarDaysRemaining(DDSI_DELIVERY_DATE);
-    const daysText = deliveryDays < 0 ? 'Entrega pasada' : deliveryDays === 0 ? '¡Entrega hoy!' : `Faltan ${deliveryDays} días para el 10 ene`;
-
-    card.classList.remove('hidden');
-    card.innerHTML = `
-      <div class="today-ddsi-top">
-        <span class="kicker" style="margin:0;color:#34D399;">PR3_2627 DDSI · "HUELVA SIN LÍMITES"</span>
-        <span class="code-badge" style="--subj-color:#10B981;">${prog.pctText}%</span>
-      </div>
-      <div class="today-ddsi-title">${daysText} · ${prog.done}/${prog.total} hitos completados</div>
-      <div class="today-ddsi-desc">
-        ${prog.nextPending
-          ? `Siguiente pendiente: <strong>${escapeHTML(prog.nextPending.title)}</strong>`
-          : '¡Todos los hitos técnicos completados! Listo para entrega y validación.'}
-      </div>
-      <div class="today-ddsi-meta">
-        <div class="progress-track" style="flex:1;min-width:120px;">
-          <div class="progress-fill" style="width:${prog.pct}%;background:#10B981;"></div>
-        </div>
-        <button type="button" class="ddsi-open-link" id="btn-open-ddsi-from-today">Ver HECHO / TE QUEDA →</button>
-      </div>
-    `;
-
-    card.querySelector('#btn-open-ddsi-from-today').addEventListener('click', () => {
-      activeSubjectId = 'DDSI';
-      switchView('subject');
-    });
-  }
-
-  // --- Render Plan EC — Modo Examen dentro de EC ---
-  function renderEcPlanSection() {
-    const wrap = document.getElementById('ec-plan-section');
-    const prog = getEcPlanProgress();
-    const todayISO = getTodayISO();
-
-    wrap.innerHTML = `
-      <div class="ec-summary-card">
-        <div class="ec-summary-head">
-          <div>
-            <span class="kicker">PLAN EC — MODO EXAMEN</span>
-            <h2>Estructura de Computadores · 20 días efectivos</h2>
-            <p class="ec-meta-line">
-              Fecha: <strong>20 de enero de 2027</strong> · Días efectivos: 20 días (27 dic – 19 ene) · Descansos: 31 dic, 1 ene, 5 ene, 6 ene
-            </p>
-          </div>
-          <span class="count-pill">${prog.done} / ${prog.total} días (${prog.pct}%)</span>
-        </div>
-        <div class="progress-track lg">
-          <div class="progress-fill" style="width: ${prog.pct}%; background: #3B82F6;"></div>
-        </div>
-        <div class="ec-rubric-grid">
-          <div class="ec-rubric-item"><strong>P1 (3,5 pts)</strong><span>1.1 Traza ensamblador (T5) + 1.2 Formatos de instrucción (T5) + 1.3 IEEE 754 Doble Precisión (T2).</span></div>
-          <div class="ec-rubric-item"><strong>P2 (3,0 pts)</strong><span>Mapa de memoria/E/S, justificación de módulos y esquema con decodificadores (T3).</span></div>
-          <div class="ec-rubric-item"><strong>P3 (3,5 pts)</strong><span>Cronograma de buses con CPU + DMA + Interrupción y tabla de contenidos (T6/T5).</span></div>
-          <div class="ec-rubric-item"><strong>Test (3,0 pts)</strong><span>25 preguntas (30 min).</span></div>
-        </div>
-      </div>
-    `;
-
-    EC_EXAM_PLAN_BLOCKS.forEach((blk, idx) => {
-      const studyDays = blk.days.filter((d) => !d.rest);
-      const doneInBlk = studyDays.filter((d) => state.ecPlanDone[d.date]).length;
-      const containsToday = blk.days.some((d) => d.date === todayISO);
-
-      const details = document.createElement('details');
-      details.className = 'ec-block-details';
-      if (containsToday || (idx === 0 && !EC_PLAN_DAYS_FLAT.some((d) => d.date === todayISO))) details.open = true;
-
-      details.innerHTML = `<summary><span>${escapeHTML(blk.title)}</span><span class="ec-block-count">${doneInBlk}/${studyDays.length}</span></summary><div class="ec-days-list"></div>`;
-      const listEl = details.querySelector('.ec-days-list');
-      blk.days.forEach((d) => {
-        const isToday = d.date === todayISO;
-        const isDone = Boolean(state.ecPlanDone[d.date]);
-        const row = document.createElement('div');
-        row.className = `ec-day-row ${d.rest ? 'is-rest' : ''} ${isToday ? 'is-today' : ''} ${isDone && !d.rest ? 'is-done' : ''}`;
-        row.innerHTML = `
-          ${d.rest ? `<div class="ec-day-check" style="visibility:hidden;"></div>` : `<button type="button" class="ec-day-check">${isDone ? '✓' : ''}</button>`}
-          <div class="ec-day-body">
-            <div class="ec-day-title">
-              <span>${escapeHTML(d.label)} — ${escapeHTML(d.topic)}</span>
-              ${isToday ? '<span class="today-pill">HOY</span>' : ''}
-              ${d.rest ? '<span class="rest-pill">DESCANSO</span>' : ''}
-            </div>
-            <div class="ec-day-desc">${escapeHTML(d.desc)}</div>
-          </div>
-        `;
-        if (!d.rest) {
-          row.querySelector('.ec-day-check').addEventListener('click', () => {
-            state.ecPlanDone[d.date] = !state.ecPlanDone[d.date];
-            saveState();
-            renderSubjectDetail();
-          });
-        }
-        listEl.appendChild(row);
-      });
-      wrap.appendChild(details);
-    });
-  }
-
-  // --- 2. Render DETALLE DE ASIGNATURA ---
-  const STATUS_CYCLE = ['pendiente', 'repasando', 'dominado'];
-  const STATUS_LABELS = { pendiente: 'Pendiente', repasando: 'Repasando', dominado: 'Dominado' };
-
-  function renderSubjectDetail() {
-    const subj = getSubject(activeSubjectId);
-    if (!subj) return switchView('dashboard');
-
-    const cd = formatCountdown(subj.examDate);
-    document.getElementById('detail-code').textContent = subj.id;
-    document.getElementById('detail-code').style.color = subj.color;
-    document.getElementById('detail-name').textContent = subj.name;
-    document.getElementById('detail-focus').textContent = subj.focus || '';
-
-    const tagBadge = document.getElementById('detail-tag-badge');
-    if (subj.tagText) {
-      tagBadge.textContent = subj.tagText;
-      tagBadge.className = `ok-badge ${subj.tagStyle === 'critical' ? 'critical' : subj.tagStyle === 'warn' ? 'warn' : ''}`;
-    } else {
-      tagBadge.classList.add('hidden');
-    }
-
-    const cdEl = document.getElementById('detail-countdown');
-    cdEl.textContent = cd.label;
-    cdEl.className = `countdown-box ${cd.urgent ? 'urgent' : ''}`;
-    document.getElementById('detail-date-human').textContent = formatDateHuman(subj.examDate);
-    document.getElementById('inp-subject-date').value = subj.examDate || '';
-
-    const desoWrap = document.getElementById('deso-review-wrap');
-    desoWrap.innerHTML = '';
-    if (subj.id === 'DESO') {
-      desoWrap.classList.remove('hidden');
-      desoWrap.appendChild(createDesoReviewButton(renderSubjectDetail));
-    } else {
-      desoWrap.classList.add('hidden');
-    }
-
-    const ddsiWrap = document.getElementById('ddsi-tracker-section');
-    if (subj.id === 'DDSI') {
-      ddsiWrap.classList.remove('hidden');
-      renderDdsiTrackerSection();
-    } else {
-      ddsiWrap.classList.add('hidden');
-      ddsiWrap.innerHTML = '';
-    }
-
-    const ecPlanWrap = document.getElementById('ec-plan-section');
-    if (subj.id === 'EC') {
-      ecPlanWrap.classList.remove('hidden');
-      renderEcPlanSection();
-    } else {
-      ecPlanWrap.classList.add('hidden');
-      ecPlanWrap.innerHTML = '';
-    }
-
-    const blocksWrap = document.getElementById('detail-blocks-progress');
-    blocksWrap.innerHTML = '';
-    subj.blocks.forEach((blk) => {
-      const blkTopics = subj.topics.filter((t) => t.block === blk);
-      const prog = calcTopicScore(blkTopics);
-      const el = document.createElement('div');
-      el.className = 'block-prog-card';
-      el.innerHTML = `<div class="bp-head"><span>${escapeHTML(blk)}</span><span>${prog.pct}%</span></div><div class="progress-track"><div class="progress-fill" style="width: ${prog.pct}%; background: ${subj.color};"></div></div>`;
-      blocksWrap.appendChild(el);
-    });
-
-    document.getElementById('inp-topic-block').innerHTML = subj.blocks
-      .map((b) => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`).join('');
-
-    const topicsWrap = document.getElementById('detail-topics-container');
-    topicsWrap.innerHTML = '';
-    subj.blocks.forEach((blk) => {
-      const grp = document.createElement('div');
-      grp.className = 'block-group';
-      grp.innerHTML = `<h3>${escapeHTML(blk)}</h3>`;
-      const list = subj.topics.filter((t) => t.block === blk);
-      if (!list.length) {
-        grp.innerHTML += `<div class="empty-msg">Sin temas añadidos en este bloque.</div>`;
-      } else {
-        list.forEach((t) => {
-          const row = document.createElement('div');
-          row.className = 'topic-row';
-          row.innerHTML = `<span class="topic-title">${escapeHTML(t.title)}</span><div class="topic-actions"><button type="button" class="status-cycle-btn ${t.status}">${STATUS_LABELS[t.status]}</button><button type="button" class="del-btn">✕</button></div>`;
-          row.querySelector('.status-cycle-btn').addEventListener('click', () => {
-            t.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(t.status) + 1) % STATUS_CYCLE.length];
-            saveState();
-            renderSubjectDetail();
-          });
-          row.querySelector('.del-btn').addEventListener('click', () => {
-            subj.topics = subj.topics.filter((item) => item.id !== t.id);
-            saveState();
-            renderSubjectDetail();
-          });
-          grp.appendChild(row);
-        });
-      }
-      topicsWrap.appendChild(grp);
-    });
-  }
-
-  document.getElementById('btn-back-dashboard').addEventListener('click', () => switchView('dashboard'));
-  document.getElementById('inp-subject-date').addEventListener('change', (e) => {
-    const subj = getSubject(activeSubjectId);
-    if (!subj) return;
-    subj.examDate = e.target.value;
     saveState();
-    renderSubjectDetail();
-  });
-
-  document.getElementById('topic-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const subj = getSubject(activeSubjectId);
-    const title = document.getElementById('inp-topic-title').value.trim();
-    const block = document.getElementById('inp-topic-block').value;
-    if (!subj || !title) return;
-    subj.topics.push({ id: `t-${Date.now()}`, block, title, status: 'pendiente' });
-    saveState();
-    e.target.reset();
-    renderSubjectDetail();
-  });
-
-  // --- 3. Render HOY ---
-  function renderTodayEcCard() {
-    const card = document.getElementById('today-ec-card');
-    const planItem = EC_PLAN_DAYS_FLAT.find((d) => d.date === selectedDateISO);
-    if (!planItem) { card.classList.add('hidden'); card.innerHTML = ''; return; }
-    card.classList.remove('hidden');
-    const prog = getEcPlanProgress();
-    if (planItem.rest) {
-      card.className = 'today-ec-card is-rest';
-      card.innerHTML = `<div class="today-ec-top"><span class="kicker" style="margin:0;">PLAN EC — MODO EXAMEN (${prog.done}/${prog.total})</span><span class="rest-pill">DESCANSO</span></div><div class="today-ec-title">Hoy toca descanso en EC — ${escapeHTML(planItem.topic)}</div><div class="today-ec-desc">${escapeHTML(planItem.label)}. Recupera energía para retomar el plan.</div><div class="today-ec-actions"><button type="button" class="ec-open-link" id="btn-open-ec-from-today">Ver plan completo de EC →</button></div>`;
-    } else {
-      const isDone = Boolean(state.ecPlanDone[planItem.date]);
-      card.className = `today-ec-card ${isDone ? 'is-done' : ''}`;
-      card.innerHTML = `<div class="today-ec-top"><span class="kicker" style="margin:0;color:${isDone ? '#34D399' : '#93C5FD'};">PLAN EC — MODO EXAMEN (${prog.done}/${prog.total})</span><span class="code-badge" style="--subj-color:#3B82F6;">EC</span></div><div class="today-ec-title">${escapeHTML(planItem.label)} — ${escapeHTML(planItem.topic)}</div><div class="today-ec-desc">${escapeHTML(planItem.desc)}</div><div class="today-ec-actions"><button type="button" class="ec-check-btn ${isDone ? 'done' : ''}" id="btn-toggle-ec-today">${isDone ? '✓ Completado hoy' : 'Marcar día completado'}</button><button type="button" class="ec-open-link" id="btn-open-ec-from-today">Ver plan completo →</button></div>`;
-      card.querySelector('#btn-toggle-ec-today').addEventListener('click', () => {
-        state.ecPlanDone[planItem.date] = !state.ecPlanDone[planItem.date];
-        saveState();
-        renderTodayEcCard();
-      });
-    }
-    card.querySelector('#btn-open-ec-from-today').addEventListener('click', () => {
-      activeSubjectId = 'EC';
-      switchView('subject');
-    });
+    showToast('Enviada a Pendientes');
   }
 
-  function renderTimeline() {
-    const strip = document.getElementById('timeline-strip');
-    strip.innerHTML = '';
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    const end = new Date('2027-01-22T00:00:00');
-    const dows = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-    const examDatesMap = {};
-    state.subjects.forEach((s) => { if (s.examDate) examDatesMap[s.examDate] = s.id; });
-    const cursor = new Date(start);
-    while (cursor <= end) {
-      const iso = toLocalISO(cursor);
-      const isHoliday = HOLIDAYS.has(iso);
-      const examCode = examDatesMap[iso];
-      const pill = document.createElement('button');
-      pill.type = 'button';
-      pill.className = `day-pill ${isHoliday ? 'holiday' : ''} ${examCode ? 'exam-day' : ''} ${iso === selectedDateISO ? 'active' : ''}`;
-      pill.innerHTML = `<span class="dp-dow">${dows[cursor.getDay()]}</span><span class="dp-num">${cursor.getDate()}</span><span class="dp-tag">${isHoliday ? 'FEST' : examCode || ''}</span>`;
-      pill.addEventListener('click', () => { selectedDateISO = iso; renderToday(); });
-      strip.appendChild(pill);
-      cursor.setDate(cursor.getDate() + 1);
-    }
-  }
-
-  function renderToday() {
-    renderTodayDdsiCard();
-    renderTodayEcCard();
-    renderTimeline();
-
-    const isHoliday = HOLIDAYS.has(selectedDateISO);
-    const isPhaseOne = selectedDateISO <= '2027-01-13';
-    document.getElementById('selected-date-badge').textContent = formatDateHuman(selectedDateISO);
-    document.getElementById('today-phase-label').textContent = isHoliday ? 'FESTIVO — DESCANSO' : isPhaseOne ? 'FASE 1 (HASTA 13 ENE) · FOCO MP Y DDSI' : 'FASE 2 (14–22 ENE) · FOCO EC, FE Y DESO';
-    document.getElementById('holiday-banner').classList.toggle('hidden', !isHoliday);
-    document.getElementById('btn-auto-plan').disabled = isHoliday;
-
-    const list = document.getElementById('today-list');
-    const dayGoals = state.goals.filter((g) => (g.date || getTodayISO()) === selectedDateISO);
-    document.getElementById('today-summary').textContent = `${dayGoals.filter((g) => g.done).length} / ${dayGoals.length}`;
-    if (!dayGoals.length) {
-      list.innerHTML = isHoliday ? `<div class="empty-msg">Día marcado como FESTIVO — DESCANSO.</div>` : `<div class="empty-msg">Sin metas extra para este día. Pulsa <strong>Auto-generar Plan del Día</strong> o añade una arriba.</div>`;
+  function moveBlockToTomorrow(dayIndex, slotKey) {
+    const dayObj = state.planDiario[dayIndex];
+    const blk = dayObj[slotKey];
+    if (!blk) return;
+    const nextDay = state.planDiario[dayIndex + 1];
+    if (!nextDay) {
+      showToast('No hay día siguiente en el plan');
       return;
     }
-    const prioOrder = { alta: 0, media: 1, baja: 2 };
-    const sorted = [...dayGoals].sort((a, b) => Number(a.done) - Number(b.done) || prioOrder[a.priority] - prioOrder[b.priority]);
-    list.innerHTML = '';
-    sorted.forEach((g) => {
-      const subj = getSubject(g.subjectId);
-      const item = document.createElement('div');
-      item.className = `goal-item ${g.done ? 'done' : ''}`;
-      item.innerHTML = `<button type="button" class="goal-check">${g.done ? '✓' : ''}</button><div class="goal-body"><span class="goal-text">${escapeHTML(g.text)}</span><div class="goal-tags"><span class="code-badge" style="--subj-color:${subj ? subj.color : '#fff'}">${g.subjectId}</span><span class="prio-tag prio-${g.priority}">${g.priority}</span></div></div><button type="button" class="del-btn">✕</button>`;
-      item.querySelector('.goal-check').addEventListener('click', () => { g.done = !g.done; saveState(); renderToday(); });
-      item.querySelector('.del-btn').addEventListener('click', () => { state.goals = state.goals.filter((x) => x.id !== g.id); saveState(); renderToday(); });
-      list.appendChild(item);
+    blk.pospuesta = true;
+    nextDay.extras.push({
+      id: `ex-${Date.now()}`,
+      asignatura: blk.asignatura,
+      titulo: blk.titulo,
+      descripcion: blk.descripcion,
+      completado: false,
+      fromDate: dayObj.diaTexto
     });
+    saveState();
+    showToast(`Movida a ${nextDay.diaTexto}`);
   }
 
-  document.getElementById('btn-auto-plan').addEventListener('click', () => {
-    if (HOLIDAYS.has(selectedDateISO)) return;
-    const isPhaseOne = selectedDateISO <= '2027-01-13';
-    const primaryIds = isPhaseOne ? ['MP', 'DDSI'] : ['EC', 'FE', 'DESO'];
-    const existingTexts = new Set(state.goals.filter((g) => (g.date || getTodayISO()) === selectedDateISO).map((g) => g.text));
-    const candidates = [];
-    primaryIds.forEach((sid) => {
-      const subj = getSubject(sid);
-      if (!subj) return;
-      subj.topics.filter((t) => t.status !== 'dominado').forEach((t) => {
-        candidates.push({ subjectId: sid, priority: t.status === 'pendiente' ? 'alta' : 'media', text: `${t.title} (${t.block})` });
+  // --- 1. VISTA: HOY ---
+  function renderCountdownBanner() {
+    const banner = document.getElementById('countdown-banner');
+    const upcoming = state.examenes
+      .map((ex) => ({ ...ex, diff: daysUntil(ex.fecha) }))
+      .filter((ex) => ex.diff >= 0)
+      .sort((a, b) => a.diff - b.diff)[0];
+
+    if (!upcoming) {
+      banner.innerHTML = `<div class="cb-main"><h1>¡Todos los exámenes finalizados!</h1><p class="cb-sub">Sprint Enero completado.</p></div>`;
+      return;
+    }
+    const color = SUBJECT_COLORS[upcoming.asignatura] || '#FFFFFF';
+    banner.style.borderColor = `${color}66`;
+    banner.innerHTML = `
+      <div class="cb-main">
+        <span class="kicker" style="color:${color};">PRÓXIMO EXAMEN</span>
+        <h1>${formatDaysLabel(upcoming.diff)} para ${escapeHTML(upcoming.asignatura)} — ${formatShortDate(upcoming.fecha)}</h1>
+        <p class="cb-sub">${escapeHTML(upcoming.nota)}</p>
+      </div>
+      <div class="cb-pill" style="color:${color};">${upcoming.diff === 0 ? 'HOY' : `${upcoming.diff}d`}</div>
+    `;
+  }
+
+  function renderHoyBlockCard(dayObj, dayIndex, slotKey, slotLabel) {
+    const blk = dayObj[slotKey];
+    if (!blk) return null;
+    const color = SUBJECT_COLORS[blk.asignatura] || '#FFFFFF';
+    const exam = isExamBlock(blk);
+    const card = document.createElement('article');
+    card.className = `block-card ${blk.completado ? 'is-done' : ''} ${blk.pospuesta ? 'is-postponed' : ''} ${exam ? 'is-exam' : ''}`;
+    card.style.setProperty('--blk-color', color);
+
+    card.innerHTML = `
+      <div class="blk-top">
+        <span class="blk-slot-label">${slotLabel}</span>
+        <div class="blk-badges">
+          <span class="code-badge" style="--subj-color:${color}">${escapeHTML(blk.asignatura)}</span>
+          ${exam ? '<span class="status-pill exam">EXAMEN</span>' : ''}
+          ${blk.completado ? '<span class="status-pill done">Hecho</span>' : ''}
+          ${blk.pospuesta && !blk.completado ? '<span class="status-pill postponed">Pospuesta</span>' : ''}
+        </div>
+      </div>
+      <h3 class="blk-title">${escapeHTML(blk.titulo)}</h3>
+      <p class="blk-desc">${escapeHTML(blk.descripcion)}</p>
+      <div class="blk-actions">
+        <button type="button" class="act-btn done-btn ${blk.completado ? 'active' : ''}">${blk.completado ? '✓ Hecho' : 'Hecho ✓'}</button>
+        <button type="button" class="act-btn pend-btn ${blk.pospuesta ? 'active' : ''}">A Pendientes</button>
+        <button type="button" class="act-btn move-btn">Pasar a Mañana →</button>
+      </div>
+    `;
+
+    card.querySelector('.done-btn').addEventListener('click', () => {
+      blk.completado = !blk.completado;
+      if (blk.completado) blk.pospuesta = false;
+      saveState();
+      renderHoy();
+    });
+    card.querySelector('.pend-btn').addEventListener('click', () => {
+      sendBlockToPendientes(dayObj, slotKey);
+      renderHoy();
+    });
+    card.querySelector('.move-btn').addEventListener('click', () => {
+      moveBlockToTomorrow(dayIndex, slotKey);
+      renderHoy();
+    });
+    return card;
+  }
+
+  function renderHoy() {
+    renderCountdownBanner();
+    const dayIndex = state.planDiario.findIndex((d) => d.fecha === selectedDateISO);
+    const safeIdx = dayIndex >= 0 ? dayIndex : 0;
+    const dayObj = state.planDiario[safeIdx];
+    selectedDateISO = dayObj.fecha;
+
+    const todayISO = getTodayISO();
+    document.getElementById('hoy-fase-badge').textContent = dayObj.fase + (dayObj.fecha === todayISO ? ' · HOY' : '');
+    document.getElementById('hoy-dia-texto').textContent = dayObj.diaTexto;
+    document.getElementById('hoy-fecha-sub').textContent = dayObj.fecha;
+    document.getElementById('btn-prev-day').disabled = safeIdx === 0;
+    document.getElementById('btn-next-day').disabled = safeIdx === state.planDiario.length - 1;
+
+    const dayBlocks = [dayObj.manana, dayObj.tarde].filter(Boolean);
+    const dayDone = dayBlocks.filter((b) => b.completado).length;
+    document.getElementById('hoy-day-progress').textContent = `${dayDone} / ${dayBlocks.length}`;
+
+    const container = document.getElementById('hoy-blocks-container');
+    container.innerHTML = '';
+
+    if (dayObj.esLibre) {
+      const freeCard = document.createElement('div');
+      freeCard.className = 'free-day-card';
+      freeCard.innerHTML = `<h3>DÍA LIBRE — DESCANSO</h3><p>Recarga energías. No hay bloques de estudio programados para ${escapeHTML(dayObj.diaTexto)}.</p>`;
+      container.appendChild(freeCard);
+    } else {
+      const mCard = renderHoyBlockCard(dayObj, safeIdx, 'manana', 'Mañana · Alta energía');
+      if (mCard) container.appendChild(mCard);
+      const tCard = renderHoyBlockCard(dayObj, safeIdx, 'tarde', 'Tarde · Práctica / Consolidación');
+      if (tCard) container.appendChild(tCard);
+    }
+
+    if (dayObj.extras && dayObj.extras.length) {
+      const label = document.createElement('div');
+      label.className = 'extras-section-label';
+      label.textContent = `Tareas extra movidas a este día (${dayObj.extras.length})`;
+      container.appendChild(label);
+
+      dayObj.extras.forEach((ex) => {
+        const color = SUBJECT_COLORS[ex.asignatura] || '#3B82F6';
+        const card = document.createElement('article');
+        card.className = `block-card ${ex.completado ? 'is-done' : ''}`;
+        card.style.setProperty('--blk-color', color);
+        card.innerHTML = `
+          <div class="blk-top">
+            <span class="blk-slot-label">Extra${ex.fromDate ? ` · desde ${escapeHTML(ex.fromDate)}` : ''}</span>
+            <div class="blk-badges">
+              <span class="code-badge" style="--subj-color:${color}">${escapeHTML(ex.asignatura)}</span>
+              <span class="status-pill extra">Extra</span>
+            </div>
+          </div>
+          <h3 class="blk-title">${escapeHTML(ex.titulo)}</h3>
+          ${ex.descripcion ? `<p class="blk-desc">${escapeHTML(ex.descripcion)}</p>` : ''}
+          <div class="blk-actions">
+            <button type="button" class="act-btn done-btn ${ex.completado ? 'active' : ''}">${ex.completado ? '✓ Hecho' : 'Hecho ✓'}</button>
+            <button type="button" class="act-btn pend-btn">Quitar</button>
+          </div>
+        `;
+        card.querySelector('.done-btn').addEventListener('click', () => {
+          ex.completado = !ex.completado;
+          saveState();
+          renderHoy();
+        });
+        card.querySelector('.pend-btn').addEventListener('click', () => {
+          dayObj.extras = dayObj.extras.filter((i) => i.id !== ex.id);
+          saveState();
+          renderHoy();
+        });
+        container.appendChild(card);
       });
-    });
-    const picked = [];
-    const seenSubj = new Set();
-    for (const c of candidates) {
-      if (picked.length >= 3) break;
-      if (!existingTexts.has(c.text) && !seenSubj.has(c.subjectId)) { picked.push(c); seenSubj.add(c.subjectId); }
     }
-    for (const c of candidates) {
-      if (picked.length >= 3) break;
-      if (!existingTexts.has(c.text) && !picked.includes(c)) picked.push(c);
-    }
-    picked.forEach((p, idx) => {
-      state.goals.unshift({ id: `auto-${Date.now()}-${idx}`, date: selectedDateISO, text: p.text, subjectId: p.subjectId, priority: p.priority, done: false });
-    });
-    saveState();
-    renderToday();
+  }
+
+  document.getElementById('btn-prev-day').addEventListener('click', () => {
+    const idx = state.planDiario.findIndex((d) => d.fecha === selectedDateISO);
+    if (idx > 0) { selectedDateISO = state.planDiario[idx - 1].fecha; renderHoy(); }
+  });
+  document.getElementById('btn-next-day').addEventListener('click', () => {
+    const idx = state.planDiario.findIndex((d) => d.fecha === selectedDateISO);
+    if (idx < state.planDiario.length - 1) { selectedDateISO = state.planDiario[idx + 1].fecha; renderHoy(); }
+  });
+  document.getElementById('btn-go-today').addEventListener('click', () => {
+    selectedDateISO = getInitialSelectedDate();
+    renderHoy();
   });
 
-  document.getElementById('goal-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = document.getElementById('inp-goal-text').value.trim();
-    if (!text) return;
-    state.goals.unshift({ id: `g-${Date.now()}`, date: selectedDateISO, text, subjectId: document.getElementById('inp-goal-subject').value, priority: document.getElementById('inp-goal-priority').value, done: false });
-    saveState();
-    document.getElementById('inp-goal-text').value = '';
-    renderToday();
-  });
+  // --- 2. VISTA: CALENDARIO ---
+  function renderCalendario() {
+    const stats = getGlobalStats();
+    document.getElementById('cal-global-pill').textContent = `${stats.done}/${stats.total} · ${stats.pct}%`;
 
-  // --- 4. Render SIMULACROS ---
-  function renderExams() {
-    const list = document.getElementById('exams-list');
-    document.getElementById('exams-summary').textContent = `${state.exams.length} registro${state.exams.length === 1 ? '' : 's'}`;
-    if (!state.exams.length) { list.innerHTML = `<div class="empty-msg">Aún no hay simulacros registrados.</div>`; return; }
-    list.innerHTML = '';
-    [...state.exams].sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach((ex) => {
-      const subj = getSubject(ex.subjectId);
-      const passed = Number(ex.score) >= Number(ex.minScore);
-      const el = document.createElement('div');
-      el.className = 'exam-card';
-      el.innerHTML = `<div class="exam-info"><div class="goal-tags"><span class="code-badge" style="--subj-color:${subj ? subj.color : '#fff'}">${ex.subjectId}</span><span class="exam-sub">${escapeHTML(ex.block)} · ${ex.date || ''}</span></div><span class="exam-title">${escapeHTML(ex.title)}</span><span class="exam-sub">Mínimo requerido: ${Number(ex.minScore).toFixed(2)} · ${passed ? 'Llegas al mínimo' : 'Por debajo del mínimo'}</span></div><div class="exam-score-wrap"><div class="score-badge ${passed ? 'pass' : 'fail'}">${Number(ex.score).toFixed(2)}</div><button type="button" class="del-btn">✕</button></div>`;
-      el.querySelector('.del-btn').addEventListener('click', () => { state.exams = state.exams.filter((x) => x.id !== ex.id); saveState(); renderExams(); });
-      list.appendChild(el);
+    const container = document.getElementById('calendar-phases-container');
+    container.innerHTML = '';
+    const todayISO = getTodayISO();
+
+    ['Fase 1', 'Fase 2'].forEach((fase) => {
+      const grp = document.createElement('section');
+      const title = fase === 'Fase 1' ? 'Fase 1 · MP + DDSI (29 Dic — 13 Ene)' : 'Fase 2 · EC + FE + DESO (14 — 22 Ene)';
+      grp.innerHTML = `<h3 class="phase-group-title">${title}</h3>`;
+
+      state.planDiario.forEach((dayObj, idx) => {
+        if (dayObj.fase !== fase) return;
+        const hasExam = isExamBlock(dayObj.manana) || isExamBlock(dayObj.tarde);
+        const card = document.createElement('div');
+        card.className = `cal-day-card ${dayObj.esLibre ? 'is-free' : ''} ${dayObj.fecha === todayISO ? 'is-today' : ''} ${hasExam ? 'is-exam-day' : ''}`;
+
+        card.innerHTML = `
+          <div class="cal-day-head">
+            <strong>${escapeHTML(dayObj.diaTexto)}</strong>
+            <div class="blk-badges">
+              ${dayObj.fecha === todayISO ? '<span class="status-pill extra">HOY</span>' : ''}
+              ${dayObj.esLibre ? '<span class="status-pill">LIBRE</span>' : ''}
+              ${hasExam ? '<span class="status-pill exam">EXAMEN</span>' : ''}
+            </div>
+          </div>
+        `;
+
+        if (dayObj.esLibre) {
+          card.innerHTML += `<div class="cal-mini-sub">Día libre de descanso</div>`;
+        } else {
+          ['manana', 'tarde'].forEach((slotKey) => {
+            const blk = dayObj[slotKey];
+            if (!blk) return;
+            const color = SUBJECT_COLORS[blk.asignatura] || '#fff';
+            const row = document.createElement('div');
+            row.className = `cal-mini-row ${blk.completado ? 'is-done' : ''}`;
+            row.innerHTML = `
+              <div class="cal-mini-info">
+                <span class="cal-mini-title"><span style="color:${color};font-family:var(--mono);font-size:0.74rem;margin-right:6px;">${blk.asignatura}</span>${escapeHTML(blk.titulo)}</span>
+                <span class="cal-mini-sub">${slotKey === 'manana' ? 'Mañana' : 'Tarde'}${blk.pospuesta && !blk.completado ? ' · Pospuesta' : ''}</span>
+              </div>
+              <div class="cal-mini-actions">
+                <button type="button" class="mini-icon-btn done ${blk.completado ? 'active' : ''}" title="Hecho">✓</button>
+                <button type="button" class="mini-icon-btn move" title="Pasar a mañana">→</button>
+              </div>
+            `;
+            row.querySelector('.done').addEventListener('click', () => {
+              blk.completado = !blk.completado;
+              if (blk.completado) blk.pospuesta = false;
+              saveState();
+              renderCalendario();
+            });
+            row.querySelector('.move').addEventListener('click', () => {
+              moveBlockToTomorrow(idx, slotKey);
+              renderCalendario();
+            });
+            card.appendChild(row);
+          });
+        }
+        grp.appendChild(card);
+      });
+      container.appendChild(grp);
     });
   }
 
-  document.getElementById('inp-exam-date').value = getTodayISO();
-  document.getElementById('exam-form').addEventListener('submit', (e) => {
+  // --- 3. VISTA: ASIGNATURAS ---
+  function renderAsignaturas() {
+    const stats = getGlobalStats();
+    document.getElementById('asig-global-pill').textContent = `${stats.done} / ${stats.total} bloques`;
+
+    const container = document.getElementById('subjects-cards-container');
+    container.innerHTML = '';
+
+    state.examenes.forEach((ex) => {
+      const color = SUBJECT_COLORS[ex.asignatura] || '#FFFFFF';
+      const diff = daysUntil(ex.fecha);
+      const assigned = [];
+      state.planDiario.forEach((d) => {
+        ['manana', 'tarde'].forEach((s) => {
+          if (d[s] && d[s].asignatura === ex.asignatura) {
+            assigned.push({ dia: d.diaTexto, slot: s === 'manana' ? 'M' : 'T', ...d[s] });
+          }
+        });
+      });
+      const doneCount = assigned.filter((a) => a.completado).length;
+      const pct = assigned.length ? Math.round((doneCount / assigned.length) * 100) : 0;
+
+      const card = document.createElement('article');
+      card.className = 'subj-card';
+      card.style.setProperty('--subj-color', color);
+      card.innerHTML = `
+        <div class="subj-card-top">
+          <div>
+            <span class="code-badge" style="--subj-color:${color}">${escapeHTML(ex.asignatura)}</span>
+            <p class="subj-note" style="margin-top:6px;">${escapeHTML(ex.nota)}</p>
+          </div>
+          <span class="subj-cd">${formatDaysLabel(diff)}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${color};"></div></div>
+        <div class="subj-meta"><span>${doneCount}/${assigned.length} bloques</span><span>${pct}% · ${formatShortDate(ex.fecha)}</span></div>
+        <details class="subj-details">
+          <summary>Ver desglose de bloques (${assigned.length})</summary>
+          <div class="subj-blk-list">
+            ${assigned.map((a) => `<div class="subj-blk-item ${a.completado ? 'done' : ''}"><span>${escapeHTML(a.dia)} (${a.slot}): ${escapeHTML(a.titulo)}</span><span>${a.completado ? '✓' : '○'}</span></div>`).join('')}
+          </div>
+        </details>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  // --- 4. VISTA: PENDIENTES ---
+  function renderPendientes() {
+    const activeCount = state.pendientes.filter((p) => !p.completado).length;
+    document.getElementById('pend-count-pill').textContent = `${activeCount} pendiente${activeCount === 1 ? '' : 's'}`;
+
+    const list = document.getElementById('pendientes-list');
+    if (!state.pendientes.length) {
+      list.innerHTML = `<div class="empty-msg">Bandeja limpia. No tienes tareas aplazadas.</div>`;
+      return;
+    }
+
+    list.innerHTML = '';
+    state.pendientes.forEach((p) => {
+      const color = SUBJECT_COLORS[p.asignatura] || '#71717A';
+      const card = document.createElement('div');
+      card.className = `pend-card ${p.completado ? 'is-done' : ''}`;
+      card.innerHTML = `
+        <div class="pend-top">
+          <span class="code-badge" style="--subj-color:${color}">${escapeHTML(p.asignatura)}</span>
+          ${p.originDate ? `<span class="hoy-fecha-sub">desde ${formatShortDate(p.originDate)}</span>` : ''}
+        </div>
+        <span class="pend-title">${escapeHTML(p.titulo)}</span>
+        ${p.descripcion ? `<span class="pend-desc">${escapeHTML(p.descripcion)}</span>` : ''}
+        <div class="pend-actions">
+          <button type="button" class="act-btn done-btn ${p.completado ? 'active' : ''}">${p.completado ? '✓ Hecho' : 'Hecho ✓'}</button>
+          <button type="button" class="act-btn resch-btn">Reprogramar</button>
+          <button type="button" class="act-btn del-btn">Eliminar</button>
+        </div>
+      `;
+      card.querySelector('.done-btn').addEventListener('click', () => {
+        p.completado = !p.completado;
+        saveState();
+        renderPendientes();
+      });
+      card.querySelector('.resch-btn').addEventListener('click', () => openRescheduleModal(p));
+      card.querySelector('.del-btn').addEventListener('click', () => {
+        state.pendientes = state.pendientes.filter((x) => x.id !== p.id);
+        saveState();
+        renderPendientes();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  document.getElementById('pendiente-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    state.exams.unshift({ id: `ex-${Date.now()}`, subjectId: document.getElementById('inp-exam-subject').value, block: document.getElementById('inp-exam-block').value, title: document.getElementById('inp-exam-title').value.trim(), score: parseFloat(document.getElementById('inp-exam-score').value) || 0, minScore: parseFloat(document.getElementById('inp-exam-min').value) || 5, date: document.getElementById('inp-exam-date').value });
+    const titulo = document.getElementById('inp-pend-titulo').value.trim();
+    const descripcion = document.getElementById('inp-pend-desc').value.trim();
+    const asignatura = document.getElementById('inp-pend-asig').value;
+    if (!titulo) return;
+    state.pendientes.unshift({ id: `p-${Date.now()}`, asignatura, titulo, descripcion, completado: false });
     saveState();
-    document.getElementById('inp-exam-title').value = '';
-    document.getElementById('inp-exam-score').value = '';
-    renderExams();
+    e.target.reset();
+    renderPendientes();
   });
 
-  // --- 5. Ajustes y Backup JSON ---
+  // --- Modal Reprogramar ---
+  const reschDialog = document.getElementById('reschedule-dialog');
+  const selReschDate = document.getElementById('sel-reschedule-date');
+
+  function openRescheduleModal(pendItem) {
+    reschedulePendId = pendItem.id;
+    document.getElementById('reschedule-task-title').textContent = `${pendItem.asignatura}: ${pendItem.titulo}`;
+    selReschDate.innerHTML = state.planDiario
+      .map((d) => `<option value="${d.fecha}">${d.diaTexto}${d.esLibre ? ' (Libre)' : ''}</option>`)
+      .join('');
+    reschDialog.showModal();
+  }
+
+  document.getElementById('btn-close-reschedule').addEventListener('click', () => reschDialog.close());
+  document.getElementById('btn-confirm-reschedule').addEventListener('click', () => {
+    const p = state.pendientes.find((x) => x.id === reschedulePendId);
+    const targetDay = state.planDiario.find((d) => d.fecha === selReschDate.value);
+    if (!p || !targetDay) return;
+    targetDay.extras.push({
+      id: `ex-${Date.now()}`,
+      asignatura: p.asignatura,
+      titulo: p.titulo,
+      descripcion: p.descripcion,
+      completado: false,
+      fromDate: 'Pendientes'
+    });
+    state.pendientes = state.pendientes.filter((x) => x.id !== p.id);
+    saveState();
+    reschDialog.close();
+    renderPendientes();
+    showToast(`Reprogramada a ${targetDay.diaTexto}`);
+  });
+
+  // --- Modal Ajustes / JSON ---
   const settingsDialog = document.getElementById('settings-dialog');
   const feedback = document.getElementById('settings-feedback');
+  document.getElementById('settings-data-version').textContent = DATA_VERSION;
 
-  document.getElementById('btn-open-settings').addEventListener('click', () => { feedback.classList.add('hidden'); settingsDialog.showModal(); });
+  document.getElementById('btn-open-settings').addEventListener('click', () => {
+    feedback.classList.add('hidden');
+    settingsDialog.showModal();
+  });
   document.getElementById('btn-close-settings').addEventListener('click', () => settingsDialog.close());
 
   document.getElementById('btn-export-json').addEventListener('click', () => {
@@ -1038,10 +921,10 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `sprint-enero-backup-${getTodayISO()}.json`;
+    a.download = `sprint-enero-master-${getTodayISO()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    feedback.textContent = 'Copia JSON descargada correctamente.';
+    feedback.textContent = 'Copia JSON descargada.';
     feedback.classList.remove('hidden');
   });
 
@@ -1052,18 +935,17 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (!parsed.subjects || !Array.isArray(parsed.subjects)) throw new Error();
-        if (!parsed.ecPlanDone) parsed.ecPlanDone = {};
-        if (!parsed.ddsiMilestones) parsed.ddsiMilestones = getDefaultDdsiMilestones();
+        if (!Array.isArray(parsed.planDiario) || !Array.isArray(parsed.examenes)) throw new Error();
         parsed.dataVersion = DATA_VERSION;
+        if (!Array.isArray(parsed.pendientes)) parsed.pendientes = [];
+        parsed.planDiario.forEach((d) => { if (!Array.isArray(d.extras)) d.extras = []; });
         state = parsed;
         saveState();
-        populateSubjectSelects();
-        renderDashboard();
+        switchView('hoy');
         feedback.textContent = 'Datos importados correctamente.';
         feedback.classList.remove('hidden');
       } catch (_) {
-        feedback.textContent = 'El archivo JSON no es válido.';
+        feedback.textContent = 'Archivo JSON inválido.';
         feedback.classList.remove('hidden');
       }
       e.target.value = '';
@@ -1072,11 +954,11 @@
   });
 
   document.getElementById('btn-reset-all').addEventListener('click', () => {
-    if (confirm('¿Restablecer todo al temario y fechas oficiales?')) {
-      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    if (confirm('¿Restablecer todo el Plan Diario Maestro?')) {
+      state = buildFreshState();
       saveState();
-      populateSubjectSelects();
-      switchView('dashboard');
+      selectedDateISO = getInitialSelectedDate();
+      switchView('hoy');
       settingsDialog.close();
     }
   });
@@ -1087,6 +969,6 @@
     });
   }
 
-  populateSubjectSelects();
-  renderDashboard();
+  updatePendingBadge();
+  renderHoy();
 })();
