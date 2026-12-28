@@ -1,7 +1,7 @@
 (() => {
   const STORAGE_KEY = 'sprint_enero_data_v2';
+  const DATA_VERSION = 'ddsi_v2';
 
-  // Días festivos no laborables (excluidos de días útiles)
   const HOLIDAYS = new Set([
     '2026-12-24',
     '2026-12-25',
@@ -10,155 +10,102 @@
     '2027-01-06'
   ]);
 
-  // Tracker Interactivo de la Práctica DDSI — Pr3_2627 ("Huelva sin Límites")
   const DDSI_DELIVERY_DATE = '2027-01-10';
   const DDSI_EXAM_DATE = '2027-01-13';
 
-  const DDSI_MILESTONE_BLOCKS = [
+  // 16 hitos de DDSI Pr3_2627 (6 hechos por defecto, 10 pendientes)
+  const DDSI_MILESTONES = [
     {
-      id: 'base',
-      label: 'Bloque: Base, Login y Navegación',
-      color: '#10B981',
-      items: [
-        {
-          id: 'ddsi-m1',
-          defaultDone: true,
-          title: 'Configuración Maven, Hibernate y MariaDB',
-          desc: 'pom.xml, hibernate.cfg.xml y HibernateUtil.java con dependencias de Hibernate, Jakarta Persistence, MariaDB y JTA.'
-        },
-        {
-          id: 'ddsi-m2',
-          defaultDone: true,
-          title: 'Entidades de Modelo mapeadas',
-          desc: 'Aventura.java, Cliente.java, Guia.java, Reserva.java y Turno.java.'
-        },
-        {
-          id: 'ddsi-m3',
-          defaultDone: true,
-          title: 'Login y conexión dinámica con VPN',
-          desc: 'VistaConexion.java, VistaMensajes.java, ControladorConexion.java y Pr3_2627.java operativos.'
-        },
-        {
-          id: 'ddsi-m4',
-          defaultDone: true,
-          title: 'Ventana principal VistaPrincipal.java',
-          desc: 'Sin main(), título "Huelva sin Límites", barra de menú (Inicio, Aventuras, Clientes, Guías, Salir) con los 5 JMenuItem en public y sus actionCommand (IrInicio, IrAventuras, IrClientes, IrGuias, SalirAplicacion).'
-        },
-        {
-          id: 'ddsi-m5',
-          defaultDone: true,
-          title: '4 paneles JPanel Form',
-          desc: 'VistaInicio.java (fondo azul claro, título "Pantalla de Inicio"), VistaGestionAventuras.java, VistaGestionClientes.java y VistaGestionGuias.java.'
-        },
-        {
-          id: 'ddsi-m6',
-          defaultDone: true,
-          title: 'Navegación CardLayout en ControladorPrincipal.java',
-          desc: 'Cambio instantáneo entre las 4 pantallas, cierre limpio de Hibernate desde Salir y desde la X, probado y funcionando contra MariaDB.'
-        }
-      ]
+      id: 'ddsi-m1',
+      defaultDone: true,
+      title: 'Configuración Maven, Hibernate y MariaDB (pom.xml, hibernate.cfg.xml, HibernateUtil.java)'
     },
     {
-      id: 'dao',
-      label: 'Bloque: Capa DAO y Tablas',
-      color: '#3B82F6',
-      items: [
-        {
-          id: 'ddsi-m7',
-          defaultDone: false,
-          title: 'Paquete DAO base',
-          desc: 'Crear las clases DAO con su estructura y documentación Javadoc inicial.'
-        },
-        {
-          id: 'ddsi-m8',
-          defaultDone: false,
-          title: '3 tipos de consultas Hibernate',
-          desc: 'Implementar consulta nombrada (NamedQuery), consulta HQL y consulta SQL nativa.'
-        },
-        {
-          id: 'ddsi-m9',
-          defaultDone: false,
-          title: 'Diseño de las 3 JTable no editables',
-          desc: 'Añadir tablas en VistaGestionAventuras, VistaGestionClientes y VistaGestionGuias.'
-        },
-        {
-          id: 'ddsi-m10',
-          defaultDone: false,
-          title: 'Carga de datos reales en tablas',
-          desc: 'Conectar las 3 JTable con MariaDB a través de los DAOs.'
-        }
-      ]
+      id: 'ddsi-m2',
+      defaultDone: true,
+      title: 'Entidades de Modelo mapeadas (Aventura, Cliente, Guia, Reserva, Turno)'
     },
     {
-      id: 'crud',
-      label: 'Bloque: CRUD y Reglas R1–R13',
-      color: '#F59E0B',
-      items: [
-        {
-          id: 'ddsi-m11',
-          defaultDone: false,
-          title: 'Operaciones CRUD con diálogos modales',
-          desc: 'Altas, bajas y modificaciones mediante JDialog modales en las entidades.'
-        },
-        {
-          id: 'ddsi-m12',
-          defaultDone: false,
-          title: 'Gestión de transacciones',
-          desc: 'Asegurar integridad con commit y rollback ante errores de base de datos.'
-        },
-        {
-          id: 'ddsi-m13',
-          defaultDone: false,
-          title: 'Reglas de negocio R1–R13',
-          desc: 'Validaciones críticas previas a BD (R1: fecha nacimiento cliente anterior a la actual; R2: categoría según edad; R3: fecha alta guía anterior a la actual; R4–R12: gestión de reservas, estados de aventuras y consultas con parámetros; R13: generación automática de IDs incrementando el mayor valor previo manteniendo el formato).'
-        }
-      ]
+      id: 'ddsi-m3',
+      defaultDone: true,
+      title: 'Login y conexión dinámica con VPN (VistaConexion, ControladorConexion, Pr3_2627)'
     },
     {
-      id: 'utilidades',
-      label: 'Bloque: Parte 4 — Utilidades',
-      color: '#A855F7',
-      items: [
-        {
-          id: 'ddsi-m14',
-          defaultDone: false,
-          title: 'Gestión de Reservas',
-          desc: 'Añadir menú Utilidades → Reservas (AbrirReservas) con su vista, controlador y lógica.'
-        },
-        {
-          id: 'ddsi-m15',
-          defaultDone: false,
-          title: 'Estadísticas de Ocupación',
-          desc: 'Añadir Utilidades → Estadísticas de Ocupación (AbrirEstadisticas) con consultas parametrizadas.'
-        }
-      ]
+      id: 'ddsi-m4',
+      defaultDone: true,
+      title: 'Ventana principal VistaPrincipal.java (menú + 5 JMenuItem en public)'
     },
     {
-      id: 'entrega',
-      label: 'Bloque: Entrega y Validación',
-      color: '#EF4444',
-      items: [
-        {
-          id: 'ddsi-m16',
-          defaultDone: false,
-          title: 'Revisión final y simulacro de examen',
-          desc: 'Completar Javadoc/documentación del proyecto y practicar modificaciones rápidas típicas del examen de validación (nueva consulta HQL/SQL/nombrada, columna o filtro en JTable, validación nueva o ajuste de diálogo CRUD).'
-        }
-      ]
+      id: 'ddsi-m5',
+      defaultDone: true,
+      title: '4 paneles JPanel Form (VistaInicio, Aventuras, Clientes, Guias)'
+    },
+    {
+      id: 'ddsi-m6',
+      defaultDone: true,
+      title: 'Navegación CardLayout en ControladorPrincipal.java probada contra MariaDB'
+    },
+    {
+      id: 'ddsi-m7',
+      defaultDone: false,
+      title: 'Paquete DAO base y Javadoc inicial'
+    },
+    {
+      id: 'ddsi-m8',
+      defaultDone: false,
+      title: '3 tipos de consultas Hibernate (NamedQuery, HQL y SQL nativa)'
+    },
+    {
+      id: 'ddsi-m9',
+      defaultDone: false,
+      title: 'Diseño de las 3 JTable no editables'
+    },
+    {
+      id: 'ddsi-m10',
+      defaultDone: false,
+      title: 'Carga de datos reales en tablas desde MariaDB'
+    },
+    {
+      id: 'ddsi-m11',
+      defaultDone: false,
+      title: 'Operaciones CRUD con JDialog modales'
+    },
+    {
+      id: 'ddsi-m12',
+      defaultDone: false,
+      title: 'Gestión de transacciones (commit / rollback)'
+    },
+    {
+      id: 'ddsi-m13',
+      defaultDone: false,
+      title: 'Reglas de negocio R1–R13'
+    },
+    {
+      id: 'ddsi-m14',
+      defaultDone: false,
+      title: 'Utilidades → Gestión de Reservas (AbrirReservas)'
+    },
+    {
+      id: 'ddsi-m15',
+      defaultDone: false,
+      title: 'Utilidades → Estadísticas de Ocupación (AbrirEstadisticas)'
+    },
+    {
+      id: 'ddsi-m16',
+      defaultDone: false,
+      title: 'Revisión final Javadoc + simulacro de modificaciones de examen'
     }
   ];
 
-  const DDSI_MILESTONES_FLAT = DDSI_MILESTONE_BLOCKS.flatMap((b) => b.items);
-
   function getDefaultDdsiMilestones() {
     const map = {};
-    DDSI_MILESTONES_FLAT.forEach((m) => {
+    DDSI_MILESTONES.forEach((m) => {
       map[m.id] = Boolean(m.defaultDone);
     });
     return map;
   }
 
-  // Plan de Estudio Diario en Modo Examen — Estructura de Computadores (EC)
+  // Plan de Estudio Diario en Modo Examen — EC
   const EC_EXAM_PLAN_BLOCKS = [
     {
       id: 'b1',
@@ -207,6 +154,7 @@
   const EC_PLAN_DAYS_FLAT = EC_EXAM_PLAN_BLOCKS.flatMap((b) => b.days);
 
   const DEFAULT_DATA = {
+    dataVersion: DATA_VERSION,
     desoReviewStatus: 'pending',
     ecPlanDone: {},
     ddsiMilestones: getDefaultDdsiMilestones(),
@@ -324,31 +272,53 @@
   let state = loadState();
   let activeSubjectId = null;
   let selectedDateISO = getTodayISO();
-  let ddsiFilter = 'all'; // 'all' | 'pending' | 'done'
 
   function getTodayISO() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  // Migración forzada de localStorage conservando el progreso de las demás asignaturas
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
-        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
       }
+
       const parsed = JSON.parse(raw);
-      if (!parsed.desoReviewStatus) parsed.desoReviewStatus = 'pending';
-      if (!parsed.ecPlanDone || typeof parsed.ecPlanDone !== 'object') parsed.ecPlanDone = {};
-      if (!parsed.ddsiMilestones || typeof parsed.ddsiMilestones !== 'object') {
+      let migrated = false;
+
+      if (!parsed.desoReviewStatus) {
+        parsed.desoReviewStatus = 'pending';
+        migrated = true;
+      }
+      if (!parsed.ecPlanDone || typeof parsed.ecPlanDone !== 'object') {
+        parsed.ecPlanDone = {};
+        migrated = true;
+      }
+
+      // Si no existe la versión ddsi_v2, inyecta los 16 hitos de DDSI y limpia la etiqueta vieja
+      if (parsed.dataVersion !== DATA_VERSION || !parsed.ddsiMilestones) {
         parsed.ddsiMilestones = getDefaultDdsiMilestones();
-      } else {
-        DDSI_MILESTONES_FLAT.forEach((m) => {
-          if (typeof parsed.ddsiMilestones[m.id] !== 'boolean') {
-            parsed.ddsiMilestones[m.id] = Boolean(m.defaultDone);
-          }
-        });
+        parsed.dataVersion = DATA_VERSION;
+
+        const ddsiSubj = (parsed.subjects || []).find((s) => s.id === 'DDSI');
+        if (ddsiSubj) {
+          ddsiSubj.tagText = 'Pr3_2627 "Huelva sin Límites" • Java/Hibernate';
+          ddsiSubj.tagStyle = 'warn';
+          ddsiSubj.focus = 'Entrega práctica (<10 ene) + Examen validación/teoría (13 ene)';
+          // Eliminar bloque genérico viejo "Práctica" si existía en datos antiguos
+          ddsiSubj.blocks = (ddsiSubj.blocks || []).filter((b) => b !== 'Práctica');
+          ddsiSubj.topics = (ddsiSubj.topics || []).filter((t) => t.block !== 'Práctica');
+        }
+        migrated = true;
+      }
+
+      if (migrated) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
       }
       return parsed;
     } catch (_) {
@@ -357,16 +327,20 @@
   }
 
   function saveState() {
+    state.dataVersion = DATA_VERSION;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
   function getDdsiProgress() {
-    const total = DDSI_MILESTONES_FLAT.length;
-    const done = DDSI_MILESTONES_FLAT.filter((m) => state.ddsiMilestones[m.id]).length;
+    const total = DDSI_MILESTONES.length;
+    const done = DDSI_MILESTONES.filter((m) => state.ddsiMilestones[m.id]).length;
     const pending = total - done;
     const pct = Number(((done / Math.max(1, total)) * 100).toFixed(1));
-    const pctText = pct.toLocaleString('es-ES', { minimumFractionDigits: pct % 1 === 0 ? 0 : 1, maximumFractionDigits: 1 });
-    const nextPending = DDSI_MILESTONES_FLAT.find((m) => !state.ddsiMilestones[m.id]) || null;
+    const pctText = pct.toLocaleString('es-ES', {
+      minimumFractionDigits: pct % 1 === 0 ? 0 : 1,
+      maximumFractionDigits: 1
+    });
+    const nextPending = DDSI_MILESTONES.find((m) => !state.ddsiMilestones[m.id]) || null;
     return { done, pending, total, pct, pctText, nextPending };
   }
 
@@ -381,8 +355,7 @@
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const target = new Date(targetDateStr + 'T00:00:00');
-    const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
-    return diff;
+    return Math.round((target - today) / (1000 * 60 * 60 * 24));
   }
 
   // --- Navegación ---
@@ -507,9 +480,7 @@
     );
 
     sortedSubjects.forEach((subj) => {
-      let prog;
-      let progLabel;
-      let progText;
+      let prog, progLabel, progText;
       if (subj.id === 'EC') {
         prog = getEcPlanProgress();
         progLabel = `${prog.done}/${prog.total} días Plan EC`;
@@ -565,7 +536,7 @@
     });
   }
 
-  // --- Render Tracker Pr3_2627 DDSI ("Huelva sin Límites") ---
+  // --- Render Tracker Pr3_2627 DDSI (2 columnas siempre visibles: HECHO vs TE QUEDA) ---
   function renderDdsiTrackerSection() {
     const wrap = document.getElementById('ddsi-tracker-section');
     const prog = getDdsiProgress();
@@ -575,6 +546,9 @@
     const deliveryLabel = deliveryDays < 0 ? 'Finalizado' : deliveryDays === 0 ? '¡HOY!' : `${deliveryDays} días`;
     const examLabel = examDays < 0 ? 'Finalizado' : examDays === 0 ? '¡HOY!' : `${examDays} días`;
 
+    const doneItems = DDSI_MILESTONES.filter((m) => state.ddsiMilestones[m.id]);
+    const pendingItems = DDSI_MILESTONES.filter((m) => !state.ddsiMilestones[m.id]);
+
     wrap.innerHTML = `
       <div class="ddsi-summary-card">
         <div class="ddsi-head">
@@ -582,7 +556,7 @@
             <span class="kicker">TRACKER INTERACTIVO · PR3_2627 ("HUELVA SIN LÍMITES")</span>
             <h2>Java + Swing + Hibernate + MariaDB (MVC en NetBeans)</h2>
           </div>
-          <span class="count-pill">${prog.done}/${prog.total} completados · ${prog.pending} pendientes (${prog.pctText}%)</span>
+          <span class="count-pill">${prog.done}/${prog.total} — ${prog.pctText}%</span>
         </div>
 
         <div class="ddsi-countdown-grid">
@@ -611,67 +585,71 @@
           <p><strong>Evaluación Continua (50% de la nota final):</strong> 20% documentación y funcionalidad del proyecto entregado + 30% examen de validación del proyecto (mínimo requerido: <strong>3,5 / 10</strong> en este examen para aprobar en continua).</p>
           <p><strong>Evaluación Única Final (referencia):</strong> el examen de validación pondera el 40% (mínimo 5 en cada elemento evaluable).</p>
         </div>
+      </div>
 
-        <div class="ddsi-filter-row" role="tablist" aria-label="Filtrar hitos">
-          <button type="button" class="ddsi-filter-btn ${ddsiFilter === 'all' ? 'active' : ''}" data-filter="all">Todos (${prog.total})</button>
-          <button type="button" class="ddsi-filter-btn ${ddsiFilter === 'pending' ? 'active' : ''}" data-filter="pending">Pendientes (${prog.pending})</button>
-          <button type="button" class="ddsi-filter-btn ${ddsiFilter === 'done' ? 'active' : ''}" data-filter="done">Completados (${prog.done})</button>
+      <div class="ddsi-split-grid">
+        <div class="ddsi-col-card done-col">
+          <div class="ddsi-col-head">
+            <span class="ddsi-col-title">HECHO (${doneItems.length})</span>
+            <span class="ddsi-col-badge">✓ Completado</span>
+          </div>
+          <div class="ddsi-list" id="ddsi-done-list"></div>
+        </div>
+
+        <div class="ddsi-col-card pending-col">
+          <div class="ddsi-col-head">
+            <span class="ddsi-col-title">TE QUEDA (${pendingItems.length})</span>
+            <span class="ddsi-col-badge">Pendiente</span>
+          </div>
+          <div class="ddsi-list" id="ddsi-pending-list"></div>
         </div>
       </div>
     `;
 
-    wrap.querySelectorAll('.ddsi-filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ddsiFilter = btn.dataset.filter;
-        renderDdsiTrackerSection();
-      });
-    });
+    const doneListEl = wrap.querySelector('#ddsi-done-list');
+    const pendingListEl = wrap.querySelector('#ddsi-pending-list');
 
-    DDSI_MILESTONE_BLOCKS.forEach((blk) => {
-      const filteredItems = blk.items.filter((item) => {
-        const done = Boolean(state.ddsiMilestones[item.id]);
-        if (ddsiFilter === 'pending') return !done;
-        if (ddsiFilter === 'done') return done;
-        return true;
-      });
-
-      if (!filteredItems.length) return;
-
-      const blkDone = blk.items.filter((i) => state.ddsiMilestones[i.id]).length;
-      const group = document.createElement('div');
-      group.className = 'ddsi-group-card';
-      group.innerHTML = `
-        <div class="ddsi-group-head">
-          <span class="ddsi-block-tag" style="background:${blk.color}22;color:${blk.color};border:1px solid ${blk.color}55;">
-            ${escapeHTML(blk.label)}
-          </span>
-          <span class="ec-block-count">${blkDone}/${blk.items.length}</span>
-        </div>
-        <div class="ddsi-list"></div>
-      `;
-
-      const listEl = group.querySelector('.ddsi-list');
-      filteredItems.forEach((item) => {
-        const isDone = Boolean(state.ddsiMilestones[item.id]);
+    if (!doneItems.length) {
+      doneListEl.innerHTML = `<div class="ddsi-col-empty">Ningún hito marcado aún.</div>`;
+    } else {
+      doneItems.forEach((item, idx) => {
         const row = document.createElement('div');
-        row.className = `ddsi-item-row ${isDone ? 'is-done' : ''}`;
+        row.className = 'ddsi-item-row is-done';
         row.innerHTML = `
-          <button type="button" class="ddsi-check-btn" aria-label="Marcar hito">${isDone ? '✓' : ''}</button>
+          <button type="button" class="ddsi-check-btn" aria-label="Desmarcar hito">✓</button>
           <div class="ddsi-item-body">
-            <span class="ddsi-item-title">${escapeHTML(item.title)}</span>
-            <span class="ddsi-item-desc">${escapeHTML(item.desc)}</span>
+            <span class="ddsi-item-title"><span class="ddsi-item-num">${idx + 1}.</span>${escapeHTML(item.title)}</span>
           </div>
         `;
         row.querySelector('.ddsi-check-btn').addEventListener('click', () => {
-          state.ddsiMilestones[item.id] = !state.ddsiMilestones[item.id];
+          state.ddsiMilestones[item.id] = false;
           saveState();
           renderDdsiTrackerSection();
         });
-        listEl.appendChild(row);
+        doneListEl.appendChild(row);
       });
+    }
 
-      wrap.appendChild(group);
-    });
+    if (!pendingItems.length) {
+      pendingListEl.innerHTML = `<div class="ddsi-col-empty">¡Todo completado! Listo para entregar y validar.</div>`;
+    } else {
+      pendingItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'ddsi-item-row';
+        row.innerHTML = `
+          <button type="button" class="ddsi-check-btn" aria-label="Marcar como hecho"></button>
+          <div class="ddsi-item-body">
+            <span class="ddsi-item-title"><span class="ddsi-item-num">${idx + 1}.</span>${escapeHTML(item.title)}</span>
+          </div>
+        `;
+        row.querySelector('.ddsi-check-btn').addEventListener('click', () => {
+          state.ddsiMilestones[item.id] = true;
+          saveState();
+          renderDdsiTrackerSection();
+        });
+        pendingListEl.appendChild(row);
+      });
+    }
   }
 
   // --- Widget resumen DDSI en HOY ---
@@ -697,7 +675,7 @@
         <div class="progress-track" style="flex:1;min-width:120px;">
           <div class="progress-fill" style="width:${prog.pct}%;background:#10B981;"></div>
         </div>
-        <button type="button" class="ddsi-open-link" id="btn-open-ddsi-from-today">Abrir tracker →</button>
+        <button type="button" class="ddsi-open-link" id="btn-open-ddsi-from-today">Ver HECHO / TE QUEDA →</button>
       </div>
     `;
 
@@ -725,28 +703,14 @@
           </div>
           <span class="count-pill">${prog.done} / ${prog.total} días (${prog.pct}%)</span>
         </div>
-
         <div class="progress-track lg">
           <div class="progress-fill" style="width: ${prog.pct}%; background: #3B82F6;"></div>
         </div>
-
         <div class="ec-rubric-grid">
-          <div class="ec-rubric-item">
-            <strong>P1 (3,5 pts)</strong>
-            <span>1.1 Traza ensamblador (T5) + 1.2 Formatos de instrucción (T5) + 1.3 IEEE 754 Doble Precisión (T2).</span>
-          </div>
-          <div class="ec-rubric-item">
-            <strong>P2 (3,0 pts)</strong>
-            <span>Mapa de memoria/E/S, justificación de módulos y esquema con decodificadores (T3).</span>
-          </div>
-          <div class="ec-rubric-item">
-            <strong>P3 (3,5 pts)</strong>
-            <span>Cronograma de buses con CPU + DMA + Interrupción y tabla de contenidos (T6/T5).</span>
-          </div>
-          <div class="ec-rubric-item">
-            <strong>Test (3,0 pts)</strong>
-            <span>25 preguntas (30 min).</span>
-          </div>
+          <div class="ec-rubric-item"><strong>P1 (3,5 pts)</strong><span>1.1 Traza ensamblador (T5) + 1.2 Formatos de instrucción (T5) + 1.3 IEEE 754 Doble Precisión (T2).</span></div>
+          <div class="ec-rubric-item"><strong>P2 (3,0 pts)</strong><span>Mapa de memoria/E/S, justificación de módulos y esquema con decodificadores (T3).</span></div>
+          <div class="ec-rubric-item"><strong>P3 (3,5 pts)</strong><span>Cronograma de buses con CPU + DMA + Interrupción y tabla de contenidos (T6/T5).</span></div>
+          <div class="ec-rubric-item"><strong>Test (3,0 pts)</strong><span>25 preguntas (30 min).</span></div>
         </div>
       </div>
     `;
@@ -758,30 +722,17 @@
 
       const details = document.createElement('details');
       details.className = 'ec-block-details';
-      if (containsToday || (idx === 0 && !EC_PLAN_DAYS_FLAT.some((d) => d.date === todayISO))) {
-        details.open = true;
-      }
+      if (containsToday || (idx === 0 && !EC_PLAN_DAYS_FLAT.some((d) => d.date === todayISO))) details.open = true;
 
-      details.innerHTML = `
-        <summary>
-          <span>${escapeHTML(blk.title)}</span>
-          <span class="ec-block-count">${doneInBlk}/${studyDays.length}</span>
-        </summary>
-        <div class="ec-days-list"></div>
-      `;
-
+      details.innerHTML = `<summary><span>${escapeHTML(blk.title)}</span><span class="ec-block-count">${doneInBlk}/${studyDays.length}</span></summary><div class="ec-days-list"></div>`;
       const listEl = details.querySelector('.ec-days-list');
       blk.days.forEach((d) => {
         const isToday = d.date === todayISO;
         const isDone = Boolean(state.ecPlanDone[d.date]);
         const row = document.createElement('div');
         row.className = `ec-day-row ${d.rest ? 'is-rest' : ''} ${isToday ? 'is-today' : ''} ${isDone && !d.rest ? 'is-done' : ''}`;
-
         row.innerHTML = `
-          ${d.rest
-            ? `<div class="ec-day-check" style="visibility:hidden;"></div>`
-            : `<button type="button" class="ec-day-check" aria-label="Marcar día como completado">${isDone ? '✓' : ''}</button>`
-          }
+          ${d.rest ? `<div class="ec-day-check" style="visibility:hidden;"></div>` : `<button type="button" class="ec-day-check">${isDone ? '✓' : ''}</button>`}
           <div class="ec-day-body">
             <div class="ec-day-title">
               <span>${escapeHTML(d.label)} — ${escapeHTML(d.topic)}</span>
@@ -791,7 +742,6 @@
             <div class="ec-day-desc">${escapeHTML(d.desc)}</div>
           </div>
         `;
-
         if (!d.rest) {
           row.querySelector('.ec-day-check').addEventListener('click', () => {
             state.ecPlanDone[d.date] = !state.ecPlanDone[d.date];
@@ -801,7 +751,6 @@
         }
         listEl.appendChild(row);
       });
-
       wrap.appendChild(details);
     });
   }
@@ -843,7 +792,6 @@
       desoWrap.classList.add('hidden');
     }
 
-    // Tracker Pr3_2627 DDSI
     const ddsiWrap = document.getElementById('ddsi-tracker-section');
     if (subj.id === 'DDSI') {
       ddsiWrap.classList.remove('hidden');
@@ -853,7 +801,6 @@
       ddsiWrap.innerHTML = '';
     }
 
-    // Sección Plan EC — Modo Examen
     const ecPlanWrap = document.getElementById('ec-plan-section');
     if (subj.id === 'EC') {
       ecPlanWrap.classList.remove('hidden');
@@ -870,10 +817,7 @@
       const prog = calcTopicScore(blkTopics);
       const el = document.createElement('div');
       el.className = 'block-prog-card';
-      el.innerHTML = `
-        <div class="bp-head"><span>${escapeHTML(blk)}</span><span>${prog.pct}%</span></div>
-        <div class="progress-track"><div class="progress-fill" style="width: ${prog.pct}%; background: ${subj.color};"></div></div>
-      `;
+      el.innerHTML = `<div class="bp-head"><span>${escapeHTML(blk)}</span><span>${prog.pct}%</span></div><div class="progress-track"><div class="progress-fill" style="width: ${prog.pct}%; background: ${subj.color};"></div></div>`;
       blocksWrap.appendChild(el);
     });
 
@@ -893,13 +837,7 @@
         list.forEach((t) => {
           const row = document.createElement('div');
           row.className = 'topic-row';
-          row.innerHTML = `
-            <span class="topic-title">${escapeHTML(t.title)}</span>
-            <div class="topic-actions">
-              <button type="button" class="status-cycle-btn ${t.status}">${STATUS_LABELS[t.status]}</button>
-              <button type="button" class="del-btn" title="Eliminar">✕</button>
-            </div>
-          `;
+          row.innerHTML = `<span class="topic-title">${escapeHTML(t.title)}</span><div class="topic-actions"><button type="button" class="status-cycle-btn ${t.status}">${STATUS_LABELS[t.status]}</button><button type="button" class="del-btn">✕</button></div>`;
           row.querySelector('.status-cycle-btn').addEventListener('click', () => {
             t.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(t.status) + 1) % STATUS_CYCLE.length];
             saveState();
@@ -938,57 +876,26 @@
     renderSubjectDetail();
   });
 
-  // --- 3. Render HOY (Widgets DDSI y EC + Calendario Inteligente) ---
+  // --- 3. Render HOY ---
   function renderTodayEcCard() {
     const card = document.getElementById('today-ec-card');
     const planItem = EC_PLAN_DAYS_FLAT.find((d) => d.date === selectedDateISO);
-
-    if (!planItem) {
-      card.classList.add('hidden');
-      card.innerHTML = '';
-      return;
-    }
-
+    if (!planItem) { card.classList.add('hidden'); card.innerHTML = ''; return; }
     card.classList.remove('hidden');
     const prog = getEcPlanProgress();
-
     if (planItem.rest) {
       card.className = 'today-ec-card is-rest';
-      card.innerHTML = `
-        <div class="today-ec-top">
-          <span class="kicker" style="margin:0;">PLAN EC — MODO EXAMEN (${prog.done}/${prog.total})</span>
-          <span class="rest-pill">DESCANSO</span>
-        </div>
-        <div class="today-ec-title">Hoy toca descanso en EC — ${escapeHTML(planItem.topic)}</div>
-        <div class="today-ec-desc">${escapeHTML(planItem.label)}. Recupera energía para retomar el plan.</div>
-        <div class="today-ec-actions">
-          <button type="button" class="ec-open-link" id="btn-open-ec-from-today">Ver plan completo de EC →</button>
-        </div>
-      `;
+      card.innerHTML = `<div class="today-ec-top"><span class="kicker" style="margin:0;">PLAN EC — MODO EXAMEN (${prog.done}/${prog.total})</span><span class="rest-pill">DESCANSO</span></div><div class="today-ec-title">Hoy toca descanso en EC — ${escapeHTML(planItem.topic)}</div><div class="today-ec-desc">${escapeHTML(planItem.label)}. Recupera energía para retomar el plan.</div><div class="today-ec-actions"><button type="button" class="ec-open-link" id="btn-open-ec-from-today">Ver plan completo de EC →</button></div>`;
     } else {
       const isDone = Boolean(state.ecPlanDone[planItem.date]);
       card.className = `today-ec-card ${isDone ? 'is-done' : ''}`;
-      card.innerHTML = `
-        <div class="today-ec-top">
-          <span class="kicker" style="margin:0;color:${isDone ? '#34D399' : '#93C5FD'};">PLAN EC — MODO EXAMEN (${prog.done}/${prog.total})</span>
-          <span class="code-badge" style="--subj-color:#3B82F6;">EC</span>
-        </div>
-        <div class="today-ec-title">${escapeHTML(planItem.label)} — ${escapeHTML(planItem.topic)}</div>
-        <div class="today-ec-desc">${escapeHTML(planItem.desc)}</div>
-        <div class="today-ec-actions">
-          <button type="button" class="ec-check-btn ${isDone ? 'done' : ''}" id="btn-toggle-ec-today">
-            ${isDone ? '✓ Completado hoy' : 'Marcar día completado'}
-          </button>
-          <button type="button" class="ec-open-link" id="btn-open-ec-from-today">Ver plan completo →</button>
-        </div>
-      `;
+      card.innerHTML = `<div class="today-ec-top"><span class="kicker" style="margin:0;color:${isDone ? '#34D399' : '#93C5FD'};">PLAN EC — MODO EXAMEN (${prog.done}/${prog.total})</span><span class="code-badge" style="--subj-color:#3B82F6;">EC</span></div><div class="today-ec-title">${escapeHTML(planItem.label)} — ${escapeHTML(planItem.topic)}</div><div class="today-ec-desc">${escapeHTML(planItem.desc)}</div><div class="today-ec-actions"><button type="button" class="ec-check-btn ${isDone ? 'done' : ''}" id="btn-toggle-ec-today">${isDone ? '✓ Completado hoy' : 'Marcar día completado'}</button><button type="button" class="ec-open-link" id="btn-open-ec-from-today">Ver plan completo →</button></div>`;
       card.querySelector('#btn-toggle-ec-today').addEventListener('click', () => {
         state.ecPlanDone[planItem.date] = !state.ecPlanDone[planItem.date];
         saveState();
         renderTodayEcCard();
       });
     }
-
     card.querySelector('#btn-open-ec-from-today').addEventListener('click', () => {
       activeSubjectId = 'EC';
       switchView('subject');
@@ -1004,7 +911,6 @@
     const dows = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
     const examDatesMap = {};
     state.subjects.forEach((s) => { if (s.examDate) examDatesMap[s.examDate] = s.id; });
-
     const cursor = new Date(start);
     while (cursor <= end) {
       const iso = toLocalISO(cursor);
@@ -1013,11 +919,7 @@
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = `day-pill ${isHoliday ? 'holiday' : ''} ${examCode ? 'exam-day' : ''} ${iso === selectedDateISO ? 'active' : ''}`;
-      pill.innerHTML = `
-        <span class="dp-dow">${dows[cursor.getDay()]}</span>
-        <span class="dp-num">${cursor.getDate()}</span>
-        <span class="dp-tag">${isHoliday ? 'FEST' : examCode || ''}</span>
-      `;
+      pill.innerHTML = `<span class="dp-dow">${dows[cursor.getDay()]}</span><span class="dp-num">${cursor.getDate()}</span><span class="dp-tag">${isHoliday ? 'FEST' : examCode || ''}</span>`;
       pill.addEventListener('click', () => { selectedDateISO = iso; renderToday(); });
       strip.appendChild(pill);
       cursor.setDate(cursor.getDate() + 1);
@@ -1032,27 +934,17 @@
     const isHoliday = HOLIDAYS.has(selectedDateISO);
     const isPhaseOne = selectedDateISO <= '2027-01-13';
     document.getElementById('selected-date-badge').textContent = formatDateHuman(selectedDateISO);
-    document.getElementById('today-phase-label').textContent = isHoliday
-      ? 'FESTIVO — DESCANSO'
-      : isPhaseOne
-        ? 'FASE 1 (HASTA 13 ENE) · FOCO MP Y DDSI'
-        : 'FASE 2 (14–22 ENE) · FOCO EC, FE Y DESO';
-
+    document.getElementById('today-phase-label').textContent = isHoliday ? 'FESTIVO — DESCANSO' : isPhaseOne ? 'FASE 1 (HASTA 13 ENE) · FOCO MP Y DDSI' : 'FASE 2 (14–22 ENE) · FOCO EC, FE Y DESO';
     document.getElementById('holiday-banner').classList.toggle('hidden', !isHoliday);
     document.getElementById('btn-auto-plan').disabled = isHoliday;
 
     const list = document.getElementById('today-list');
     const dayGoals = state.goals.filter((g) => (g.date || getTodayISO()) === selectedDateISO);
-    const doneCount = dayGoals.filter((g) => g.done).length;
-    document.getElementById('today-summary').textContent = `${doneCount} / ${dayGoals.length}`;
-
+    document.getElementById('today-summary').textContent = `${dayGoals.filter((g) => g.done).length} / ${dayGoals.length}`;
     if (!dayGoals.length) {
-      list.innerHTML = isHoliday
-        ? `<div class="empty-msg">Día marcado como FESTIVO — DESCANSO.</div>`
-        : `<div class="empty-msg">Sin metas extra para este día. Pulsa <strong>Auto-generar Plan del Día</strong> o añade una arriba.</div>`;
+      list.innerHTML = isHoliday ? `<div class="empty-msg">Día marcado como FESTIVO — DESCANSO.</div>` : `<div class="empty-msg">Sin metas extra para este día. Pulsa <strong>Auto-generar Plan del Día</strong> o añade una arriba.</div>`;
       return;
     }
-
     const prioOrder = { alta: 0, media: 1, baja: 2 };
     const sorted = [...dayGoals].sort((a, b) => Number(a.done) - Number(b.done) || prioOrder[a.priority] - prioOrder[b.priority]);
     list.innerHTML = '';
@@ -1060,17 +952,7 @@
       const subj = getSubject(g.subjectId);
       const item = document.createElement('div');
       item.className = `goal-item ${g.done ? 'done' : ''}`;
-      item.innerHTML = `
-        <button type="button" class="goal-check" aria-label="Completar">${g.done ? '✓' : ''}</button>
-        <div class="goal-body">
-          <span class="goal-text">${escapeHTML(g.text)}</span>
-          <div class="goal-tags">
-            <span class="code-badge" style="--subj-color:${subj ? subj.color : '#fff'}">${g.subjectId}</span>
-            <span class="prio-tag prio-${g.priority}">${g.priority}</span>
-          </div>
-        </div>
-        <button type="button" class="del-btn" title="Eliminar">✕</button>
-      `;
+      item.innerHTML = `<button type="button" class="goal-check">${g.done ? '✓' : ''}</button><div class="goal-body"><span class="goal-text">${escapeHTML(g.text)}</span><div class="goal-tags"><span class="code-badge" style="--subj-color:${subj ? subj.color : '#fff'}">${g.subjectId}</span><span class="prio-tag prio-${g.priority}">${g.priority}</span></div></div><button type="button" class="del-btn">✕</button>`;
       item.querySelector('.goal-check').addEventListener('click', () => { g.done = !g.done; saveState(); renderToday(); });
       item.querySelector('.del-btn').addEventListener('click', () => { state.goals = state.goals.filter((x) => x.id !== g.id); saveState(); renderToday(); });
       list.appendChild(item);
@@ -1082,7 +964,6 @@
     const isPhaseOne = selectedDateISO <= '2027-01-13';
     const primaryIds = isPhaseOne ? ['MP', 'DDSI'] : ['EC', 'FE', 'DESO'];
     const existingTexts = new Set(state.goals.filter((g) => (g.date || getTodayISO()) === selectedDateISO).map((g) => g.text));
-
     const candidates = [];
     primaryIds.forEach((sid) => {
       const subj = getSubject(sid);
@@ -1091,16 +972,6 @@
         candidates.push({ subjectId: sid, priority: t.status === 'pendiente' ? 'alta' : 'media', text: `${t.title} (${t.block})` });
       });
     });
-
-    if (candidates.length < 3) {
-      state.subjects.forEach((subj) => {
-        if (primaryIds.includes(subj.id)) return;
-        subj.topics.filter((t) => t.status !== 'dominado').forEach((t) => {
-          candidates.push({ subjectId: subj.id, priority: 'media', text: `${t.title} (${t.block})` });
-        });
-      });
-    }
-
     const picked = [];
     const seenSubj = new Set();
     for (const c of candidates) {
@@ -1111,7 +982,6 @@
       if (picked.length >= 3) break;
       if (!existingTexts.has(c.text) && !picked.includes(c)) picked.push(c);
     }
-
     picked.forEach((p, idx) => {
       state.goals.unshift({ id: `auto-${Date.now()}-${idx}`, date: selectedDateISO, text: p.text, subjectId: p.subjectId, priority: p.priority, done: false });
     });
@@ -1123,11 +993,7 @@
     e.preventDefault();
     const text = document.getElementById('inp-goal-text').value.trim();
     if (!text) return;
-    state.goals.unshift({
-      id: `g-${Date.now()}`, date: selectedDateISO, text,
-      subjectId: document.getElementById('inp-goal-subject').value,
-      priority: document.getElementById('inp-goal-priority').value, done: false
-    });
+    state.goals.unshift({ id: `g-${Date.now()}`, date: selectedDateISO, text, subjectId: document.getElementById('inp-goal-subject').value, priority: document.getElementById('inp-goal-priority').value, done: false });
     saveState();
     document.getElementById('inp-goal-text').value = '';
     renderToday();
@@ -1144,17 +1010,7 @@
       const passed = Number(ex.score) >= Number(ex.minScore);
       const el = document.createElement('div');
       el.className = 'exam-card';
-      el.innerHTML = `
-        <div class="exam-info">
-          <div class="goal-tags"><span class="code-badge" style="--subj-color:${subj ? subj.color : '#fff'}">${ex.subjectId}</span><span class="exam-sub">${escapeHTML(ex.block)} · ${ex.date || ''}</span></div>
-          <span class="exam-title">${escapeHTML(ex.title)}</span>
-          <span class="exam-sub">Mínimo requerido: ${Number(ex.minScore).toFixed(2)} · ${passed ? 'Llegas al mínimo' : 'Por debajo del mínimo'}</span>
-        </div>
-        <div class="exam-score-wrap">
-          <div class="score-badge ${passed ? 'pass' : 'fail'}">${Number(ex.score).toFixed(2)}</div>
-          <button type="button" class="del-btn" title="Eliminar">✕</button>
-        </div>
-      `;
+      el.innerHTML = `<div class="exam-info"><div class="goal-tags"><span class="code-badge" style="--subj-color:${subj ? subj.color : '#fff'}">${ex.subjectId}</span><span class="exam-sub">${escapeHTML(ex.block)} · ${ex.date || ''}</span></div><span class="exam-title">${escapeHTML(ex.title)}</span><span class="exam-sub">Mínimo requerido: ${Number(ex.minScore).toFixed(2)} · ${passed ? 'Llegas al mínimo' : 'Por debajo del mínimo'}</span></div><div class="exam-score-wrap"><div class="score-badge ${passed ? 'pass' : 'fail'}">${Number(ex.score).toFixed(2)}</div><button type="button" class="del-btn">✕</button></div>`;
       el.querySelector('.del-btn').addEventListener('click', () => { state.exams = state.exams.filter((x) => x.id !== ex.id); saveState(); renderExams(); });
       list.appendChild(el);
     });
@@ -1163,15 +1019,7 @@
   document.getElementById('inp-exam-date').value = getTodayISO();
   document.getElementById('exam-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    state.exams.unshift({
-      id: `ex-${Date.now()}`,
-      subjectId: document.getElementById('inp-exam-subject').value,
-      block: document.getElementById('inp-exam-block').value,
-      title: document.getElementById('inp-exam-title').value.trim(),
-      score: parseFloat(document.getElementById('inp-exam-score').value) || 0,
-      minScore: parseFloat(document.getElementById('inp-exam-min').value) || 5,
-      date: document.getElementById('inp-exam-date').value
-    });
+    state.exams.unshift({ id: `ex-${Date.now()}`, subjectId: document.getElementById('inp-exam-subject').value, block: document.getElementById('inp-exam-block').value, title: document.getElementById('inp-exam-title').value.trim(), score: parseFloat(document.getElementById('inp-exam-score').value) || 0, minScore: parseFloat(document.getElementById('inp-exam-min').value) || 5, date: document.getElementById('inp-exam-date').value });
     saveState();
     document.getElementById('inp-exam-title').value = '';
     document.getElementById('inp-exam-score').value = '';
@@ -1207,6 +1055,7 @@
         if (!parsed.subjects || !Array.isArray(parsed.subjects)) throw new Error();
         if (!parsed.ecPlanDone) parsed.ecPlanDone = {};
         if (!parsed.ddsiMilestones) parsed.ddsiMilestones = getDefaultDdsiMilestones();
+        parsed.dataVersion = DATA_VERSION;
         state = parsed;
         saveState();
         populateSubjectSelects();
