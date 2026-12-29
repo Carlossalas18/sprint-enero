@@ -1,9 +1,8 @@
 (() => {
   const STORAGE_KEY = 'sprint_enero_master_data';
-  const DATA_VERSION = 'sprint_master_v3';
+  const DATA_VERSION = 'sprint_master_v4';
 
   const SUBJECT_COLORS = {
-    MP: '#A855F7',
     DDSI: '#10B981',
     EC: '#3B82F6',
     FE: '#F59E0B',
@@ -13,7 +12,6 @@
 
   const INITIAL_DATA = {
     examenes: [
-      { asignatura: 'MP', fecha: '2027-01-12', nota: 'Examen teoría/código' },
       { asignatura: 'DDSI', fecha: '2027-01-13', nota: 'Entrega práctica antes del 10 ene / Validación + Teoría' },
       { asignatura: 'EC', fecha: '2027-01-20', nota: 'Test + Problemas' },
       { asignatura: 'FE', fecha: '2027-01-21', nota: 'Test + Problemas' },
@@ -25,12 +23,7 @@
         diaTexto: 'Mar 29 Dic',
         fase: 'Fase 1',
         esLibre: false,
-        manana: {
-          asignatura: 'MP',
-          titulo: 'Tema 1',
-          descripcion: 'C++: const, punteros, sobrecarga, operadores',
-          completado: false
-        },
+        manana: null,
         tarde: {
           asignatura: 'DDSI',
           titulo: 'Práctica DDSI — Bloque 3 (~1h)',
@@ -52,27 +45,41 @@
         tarde: {
           asignatura: 'DDSI',
           titulo: 'Práctica DDSI — Bloque 4 (Parte B)',
-          descripcion: 'Reglas de negocio R4–R12 (reservas, estados, consultas parametrizadas) y pruebas. (Si no cierras todo hoy, pasa lo restante al día 2).',
+          descripcion: 'Reglas de negocio R4–R12 (reservas, estados, consultas parametrizadas) y pruebas.',
           completado: false
         }
       },
-      { fecha: '2026-12-31', diaTexto: 'Jue 31 Dic', fase: 'Fase 1', esLibre: true, manana: null, tarde: null },
-      { fecha: '2027-01-01', diaTexto: 'Vie 1 Ene', fase: 'Fase 1', esLibre: true, manana: null, tarde: null },
+      {
+        fecha: '2026-12-31',
+        diaTexto: 'Jue 31 Dic',
+        fase: 'Fase 1',
+        esLibre: true,
+        manana: null,
+        tarde: null
+      },
+      {
+        fecha: '2027-01-01',
+        diaTexto: 'Vie 1 Ene',
+        fase: 'Fase 1',
+        esLibre: true,
+        manana: null,
+        tarde: null
+      },
       {
         fecha: '2027-01-02',
         diaTexto: 'Sáb 2 Ene',
         fase: 'Fase 1',
         esLibre: false,
         manana: {
-          asignatura: 'MP',
-          titulo: 'Tema 2',
-          descripcion: 'Herencia, polimorfismo, memoria dinámica, plantillas',
+          asignatura: 'DDSI',
+          titulo: 'Práctica DDSI — Parte 4',
+          descripcion: 'Reincorporar menú Utilidades → Reservas (AbrirReservas) y Estadísticas de Ocupación (AbrirEstadisticas).',
           completado: false
         },
         tarde: {
           asignatura: 'DDSI',
-          titulo: 'Práctica DDSI — Parte 4',
-          descripcion: 'Reincorporar menú Utilidades → Reservas (AbrirReservas) y Estadísticas de Ocupación (AbrirEstadisticas). (Cerrar lo que quedara del Bloque 4).',
+          titulo: 'DDSI Teoría — Tema 1 y Tema 2 (Inicio)',
+          descripcion: 'Tema 1 (rápido, 1/5) + Tema 2 (Bloques D1–D57: E-R y extensiones).',
           completado: false
         }
       },
@@ -82,15 +89,15 @@
         fase: 'Fase 1',
         esLibre: false,
         manana: {
-          asignatura: 'MP',
-          titulo: 'Tema 3',
-          descripcion: 'Excepciones con set_terminate y ficheros binarios',
+          asignatura: 'DDSI',
+          titulo: 'Práctica DDSI — Cierre (Meta máxima)',
+          descripcion: 'Javadoc/documentación final y pruebas integrales con VPN. ¡Práctica lista para entregar!',
           completado: false
         },
         tarde: {
           asignatura: 'DDSI',
-          titulo: 'Práctica DDSI — Cierre (Meta máxima)',
-          descripcion: 'Javadoc/documentación final y pruebas integrales con VPN. ¡Práctica lista para entregar!',
+          titulo: 'DDSI Teoría — Tema 2 (Relacional)',
+          descripcion: 'Tema 2 (Bloques D58–D119: paso al modelo relacional).',
           completado: false
         }
       },
@@ -100,35 +107,49 @@
         fase: 'Fase 1',
         esLibre: false,
         manana: {
-          asignatura: 'MP',
-          titulo: 'Tema 4',
-          descripcion: 'STL: contenedores, iteradores y algoritmos',
+          asignatura: 'DDSI',
+          titulo: 'DDSI Teoría — Tema 2 (Final)',
+          descripcion: 'Tema 2 (Bloque D120–D165: restricciones/disparadores) + ejercicios E-R → Relacional.',
           completado: false
         },
         tarde: {
           asignatura: 'DDSI',
-          titulo: 'DDSI Teoría — Tema 1 y Tema 2 (Inicio)',
-          descripcion: 'Tema 1 (rápido, 1/5) + Tema 2 (Bloques D1–D57: E-R)',
+          titulo: 'DDSI Teoría — Tema 3',
+          descripcion: 'MongoDB: sintaxis y operadores CRUD.',
           completado: false
         }
       },
-      { fecha: '2027-01-05', diaTexto: 'Mar 5 Ene', fase: 'Fase 1', esLibre: true, manana: null, tarde: null },
-      { fecha: '2027-01-06', diaTexto: 'Mié 6 Ene', fase: 'Fase 1', esLibre: true, manana: null, tarde: null },
+      {
+        fecha: '2027-01-05',
+        diaTexto: 'Mar 5 Ene',
+        fase: 'Fase 1',
+        esLibre: true,
+        manana: null,
+        tarde: null
+      },
+      {
+        fecha: '2027-01-06',
+        diaTexto: 'Mié 6 Ene',
+        fase: 'Fase 1',
+        esLibre: true,
+        manana: null,
+        tarde: null
+      },
       {
         fecha: '2027-01-07',
         diaTexto: 'Jue 7 Ene',
         fase: 'Fase 1',
         esLibre: false,
         manana: {
-          asignatura: 'MP',
-          titulo: 'Tema 5',
-          descripcion: 'Java: clone(), equals(), mutabilidad, excepciones',
+          asignatura: 'EC',
+          titulo: 'Temas 1, 2 y 3',
+          descripcion: 'Tema 1 (test) + Tema 2 (IEEE P754) + Tema 3 (Diseño mapa de memoria y decodificación).',
           completado: false
         },
         tarde: {
           asignatura: 'DDSI',
-          titulo: 'DDSI Teoría — Tema 2 (Final)',
-          descripcion: 'Tema 2 (Bloques D58–D165: paso a relacional y disparadores)',
+          titulo: 'Práctica intensa E-R y MongoDB',
+          descripcion: 'Ejercicios largos de transformación E-R → Relacional + práctica CRUD en MongoDB.',
           completado: false
         }
       },
@@ -138,15 +159,15 @@
         fase: 'Fase 1',
         esLibre: false,
         manana: {
-          asignatura: 'MP',
-          titulo: 'Práctica pura — Exámenes',
-          descripcion: 'Escribir a mano ExamenFeb21 + ExamenEne24',
+          asignatura: 'FE',
+          titulo: 'FE/TC — Tema 1',
+          descripcion: 'Tema 1 (Thévenin/Norton, max potencia) + 1 ejercicio de examen.',
           completado: false
         },
         tarde: {
           asignatura: 'DDSI',
-          titulo: 'Tema 3 + Simulacro cambios rápidos',
-          descripcion: 'Tema 3 (MongoDB: CRUD y operadores) + Simulacro cambios rápidos práctica (añadir consulta HQL/SQL o columna JTable).',
+          titulo: 'Simulacro cambios rápidos práctica',
+          descripcion: 'Añadir nueva consulta HQL/SQL o columna/filtro en JTable en NetBeans.',
           completado: false
         }
       },
@@ -156,15 +177,15 @@
         fase: 'Fase 1',
         esLibre: false,
         manana: {
-          asignatura: 'MP',
-          titulo: 'Simulacro final (ExamenEne26)',
-          descripcion: 'Simulacro final (ExamenEne26) en papel sin mirar soluciones',
+          asignatura: 'EC',
+          titulo: 'Temas 4 y 5',
+          descripcion: 'Tema 4 (Aritmética/ZOC) + Tema 5 (Ensamblador e interrupciones).',
           completado: false
         },
         tarde: {
           asignatura: 'DDSI',
-          titulo: 'Entrega final + Test y E-R',
-          descripcion: 'Entrega final del proyecto (antes del 10) + test y ejercicios largos de E-R → Relacional.',
+          titulo: 'Entrega final + Test y fallos E-R',
+          descripcion: 'Entrega final del proyecto (antes del 10) + test y repaso de fallos E-R → Relacional.',
           completado: false
         }
       },
@@ -174,15 +195,15 @@
         fase: 'Fase 1',
         esLibre: false,
         manana: {
-          asignatura: 'MP',
-          titulo: 'Repaso final de fallos + Test',
-          descripcion: 'Repaso final de fallos de los 5 exámenes + test (ExamenFeb21_MPtest)',
+          asignatura: 'DDSI',
+          titulo: 'Simulacro de validación práctica',
+          descripcion: 'Simulacro completo de validación práctica en NetBeans + dudas de teoría.',
           completado: false
         },
         tarde: {
-          asignatura: 'DDSI',
-          titulo: 'Simulacro de validación práctica',
-          descripcion: 'Simulacro de validación práctica (modificación rápida en NetBeans) + dudas de teoría.',
+          asignatura: 'FE',
+          titulo: 'FE/TC — Tema 2',
+          descripcion: 'Tema 2 (Diodos/Zener) + ejercicios iterativos ON/OFF.',
           completado: false
         }
       },
@@ -192,15 +213,15 @@
         fase: 'Fase 1',
         esLibre: false,
         manana: {
-          asignatura: 'MP',
-          titulo: 'Repaso ligero',
-          descripcion: 'Repaso ligero de plantillas, const, clone() y trazas de excepciones',
+          asignatura: 'DDSI',
+          titulo: 'Repaso final teoría',
+          descripcion: 'Tema 1–3, MongoDB y ejercicios largos E-R → Relacional.',
           completado: false
         },
         tarde: {
-          asignatura: 'MP',
-          titulo: 'Descanso activo',
-          descripcion: 'Descanso activo / Preparar material para mañana',
+          asignatura: 'DDSI',
+          titulo: 'Repaso arquitectura práctica',
+          descripcion: 'Repaso de clases DAO/Controlador para la validación del día 13.',
           completado: false
         }
       },
@@ -209,11 +230,16 @@
         diaTexto: 'Mar 12 Ene',
         fase: 'Fase 1',
         esLibre: false,
-        manana: { asignatura: 'MP', titulo: 'EXAMEN MP', descripcion: 'EXAMEN MP', completado: false },
+        manana: {
+          asignatura: 'DDSI',
+          titulo: 'Simulacro final DDSI',
+          descripcion: 'Simulacro final de examen (Teoría + E-R + MongoDB).',
+          completado: false
+        },
         tarde: {
           asignatura: 'DDSI',
-          titulo: 'Repaso final',
-          descripcion: 'Repaso final (esquema E-R/relacional, MongoDB y repaso de tus clases DAO/Controlador para la validación)',
+          titulo: 'Descanso activo',
+          descripcion: 'Descanso activo / Preparar entorno y material para mañana.',
           completado: false
         }
       },
@@ -222,7 +248,12 @@
         diaTexto: 'Mié 13 Ene',
         fase: 'Fase 1',
         esLibre: false,
-        manana: { asignatura: 'DDSI', titulo: 'EXAMEN DDSI', descripcion: 'EXAMEN DDSI (Teoría + Validación práctica)', completado: false },
+        manana: {
+          asignatura: 'DDSI',
+          titulo: 'EXAMEN DDSI',
+          descripcion: 'EXAMEN DDSI (Teoría + Validación práctica)',
+          completado: false
+        },
         tarde: null
       },
       {
@@ -232,14 +263,14 @@
         esLibre: false,
         manana: {
           asignatura: 'EC',
-          titulo: 'Temas 1, 2 y 3',
-          descripcion: 'Tema 1 (test) + Tema 2 (IEEE P754) + Tema 3 (Mapa de memoria)',
+          titulo: 'Tema 6',
+          descripcion: 'Cronogramas de buses con DMA e interrupciones.',
           completado: false
         },
         tarde: {
-          asignatura: 'FE',
-          titulo: 'FE/TC — Tema 1',
-          descripcion: 'Tema 1 (Thévenin/Norton, max potencia) + 1 ejercicio de examen',
+          asignatura: 'DESO',
+          titulo: 'Temas 1 y 2',
+          descripcion: 'Tema 1 (rápido) + Tema 2 (Planificación y cambios de contexto).',
           completado: false
         }
       },
@@ -249,15 +280,15 @@
         fase: 'Fase 2',
         esLibre: false,
         manana: {
-          asignatura: 'EC',
-          titulo: 'Temas 4 y 5',
-          descripcion: 'Tema 4 (Aritmética/ZOC) + Tema 5 (Ensamblador e interrupciones)',
+          asignatura: 'FE',
+          titulo: 'FE/TC — Tema 3',
+          descripcion: 'Tema 3 (BJT y puertas lógicas DTL/TTL).',
           completado: false
         },
         tarde: {
           asignatura: 'DESO',
-          titulo: 'Temas 1 y 2',
-          descripcion: 'Tema 1 (rápido) + Tema 2 (Planificación y cambios de contexto)',
+          titulo: 'Tema 3',
+          descripcion: 'Memoria, paginación y segmentación paginada.',
           completado: false
         }
       },
@@ -268,14 +299,14 @@
         esLibre: false,
         manana: {
           asignatura: 'EC',
-          titulo: 'Tema 6',
-          descripcion: 'Cronogramas de buses con DMA e interrupciones',
+          titulo: 'Simulacro EC',
+          descripcion: 'Simulacro (EC-EXConv I 2024-25 Resuelto + 2 exámenes 2019–2023).',
           completado: false
         },
         tarde: {
           asignatura: 'FE',
-          titulo: 'FE/TC — Temas 2 y 3',
-          descripcion: 'Tema 2 (Diodos/Zener) + Tema 3 (BJT y puertas DTL/TTL)',
+          titulo: 'FE/TC — Tema 4 + Examen',
+          descripcion: 'Tema 4 (OPAMP: sumador + comparadores) + Examen TC I 2025.',
           completado: false
         }
       },
@@ -286,14 +317,14 @@
         esLibre: false,
         manana: {
           asignatura: 'DESO',
-          titulo: 'Tema 3',
-          descripcion: 'Memoria, paginación y segmentación paginada',
+          titulo: 'Tema 4 — Boletín T4',
+          descripcion: 'Geometría y planificación de disco — Boletín T4.',
           completado: false
         },
         tarde: {
-          asignatura: 'FE',
-          titulo: 'FE/TC — Tema 4 + Examen',
-          descripcion: 'Tema 4 (OPAMP: sumador + comparadores) + Examen TC I 2025',
+          asignatura: 'EC',
+          titulo: 'Repaso problemas clave',
+          descripcion: 'Mapas de memoria, ensamblador y cronogramas DMA.',
           completado: false
         }
       },
@@ -304,14 +335,14 @@
         esLibre: false,
         manana: {
           asignatura: 'DESO',
-          titulo: 'Tema 4 — Boletín T4',
-          descripcion: 'Geometría y planificación de disco — Boletín T4',
+          titulo: 'Tema 5 — Boletín T5',
+          descripcion: 'Boletín T5: FAT16/32, i-nodos UNIX, NTFS.',
           completado: false
         },
         tarde: {
           asignatura: 'EC',
-          titulo: 'Simulacro EC',
-          descripcion: 'Simulacro (EC-EXConv I 2024-25 Resuelto + 2 exámenes 2019–2023)',
+          titulo: 'Simulacro final EC',
+          descripcion: 'Test de 30 preguntas + exámenes 2016–2020.',
           completado: false
         }
       },
@@ -322,14 +353,14 @@
         esLibre: false,
         manana: {
           asignatura: 'EC',
-          titulo: 'Repaso final EC',
-          descripcion: 'Test de 30 preguntas + cronogramas DMA + mapas',
+          titulo: 'Repaso ligero final EC',
+          descripcion: 'Test, formatos de instrucción e IEEE P754.',
           completado: false
         },
         tarde: {
           asignatura: 'DESO',
-          titulo: 'Tema 5 — Boletín T5',
-          descripcion: 'Boletín T5: FAT16/32, i-nodos UNIX, NTFS',
+          titulo: 'Repaso dudas Boletín T4 y T5',
+          descripcion: 'Accesos a disco, i-nodos y enlaces.',
           completado: false
         }
       },
@@ -338,11 +369,16 @@
         diaTexto: 'Mié 20 Ene',
         fase: 'Fase 2',
         esLibre: false,
-        manana: { asignatura: 'EC', titulo: 'EXAMEN EC', descripcion: 'EXAMEN EC', completado: false },
+        manana: {
+          asignatura: 'EC',
+          titulo: 'EXAMEN EC',
+          descripcion: 'EXAMEN EC',
+          completado: false
+        },
         tarde: {
           asignatura: 'FE',
           titulo: 'Simulacro final FE/TC',
-          descripcion: 'Simulacro final (TC I 2026, TC II 2026 o TC_2026_III)',
+          descripcion: 'Simulacro final (TC I 2026, TC II 2026 o TC_2026_III).',
           completado: false
         }
       },
@@ -351,11 +387,16 @@
         diaTexto: 'Jue 21 Ene',
         fase: 'Fase 2',
         esLibre: false,
-        manana: { asignatura: 'FE', titulo: 'EXAMEN FE / TC', descripcion: 'EXAMEN FE / TC', completado: false },
+        manana: {
+          asignatura: 'FE',
+          titulo: 'EXAMEN FE / TC',
+          descripcion: 'EXAMEN FE / TC',
+          completado: false
+        },
         tarde: {
           asignatura: 'DESO',
           titulo: 'Repaso final Boletín T4 y T5',
-          descripcion: 'Repaso final Boletín T4 y T5 (accesos a disco, i-nodos, enlaces)',
+          descripcion: 'Cálculos FAT, i-nodos UNIX y NTFS.',
           completado: false
         }
       },
@@ -364,7 +405,12 @@
         diaTexto: 'Vie 22 Ene',
         fase: 'Fase 2',
         esLibre: false,
-        manana: { asignatura: 'DESO', titulo: 'EXAMEN DESO', descripcion: 'EXAMEN DESO', completado: false },
+        manana: {
+          asignatura: 'DESO',
+          titulo: 'EXAMEN DESO',
+          descripcion: 'EXAMEN DESO',
+          completado: false
+        },
         tarde: null
       }
     ]
@@ -557,7 +603,7 @@
       banner.innerHTML = `<div class="cb-main"><h1>¡Todos los exámenes finalizados!</h1><p class="cb-sub">Sprint Enero completado.</p></div>`;
       return;
     }
-    const color = SUBJECT_COLORS[upcoming.asignatura] || '#FFFFFF';
+    const color = SUBJECT_COLORS[upcoming.asignatura] || '#10B981';
     banner.style.borderColor = `${color}66`;
     banner.innerHTML = `
       <div class="cb-main">
@@ -712,7 +758,7 @@
 
     ['Fase 1', 'Fase 2'].forEach((fase) => {
       const grp = document.createElement('section');
-      const title = fase === 'Fase 1' ? 'Fase 1 · MP + DDSI (29 Dic — 13 Ene)' : 'Fase 2 · EC + FE + DESO (14 — 22 Ene)';
+      const title = fase === 'Fase 1' ? 'Fase 1 · DDSI + arranque EC/FE (29 Dic — 13 Ene)' : 'Fase 2 · EC + FE + DESO (14 — 22 Ene)';
       grp.innerHTML = `<h3 class="phase-group-title">${title}</h3>`;
 
       state.planDiario.forEach((dayObj, idx) => {

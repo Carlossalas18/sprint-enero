@@ -8,7 +8,6 @@
   --muted: #8E8E93;
   --accent: #FFFFFF;
 
-  --c-mp: #A855F7;
   --c-ddsi: #10B981;
   --c-ec: #3B82F6;
   --c-fe: #F59E0B;
@@ -133,8 +132,8 @@ html, body {
 
 /* Countdown Banner (HOY) */
 .countdown-banner {
-  background: linear-gradient(135deg, rgba(168,85,247,0.16), rgba(20,20,22,0.96));
-  border: 1px solid rgba(168,85,247,0.42);
+  background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(20,20,22,0.96));
+  border: 1px solid rgba(16,185,129,0.42);
   border-radius: 16px;
   padding: 15px 18px;
   display: flex;
